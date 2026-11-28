@@ -1,0 +1,62 @@
+name: Update profile
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # 每天北京时间 08:00
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - profile.config.ts
+      - src/**
+      - scripts/fetch-fonts.ts
+      - assets/kino/*.png
+      - package.json
+      - package-lock.json
+      - .github/workflows/profile.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Cache fonts
+        uses: actions/cache@v6
+        with:
+          path: .cache/fonts
+          key: fonts-${{ hashFiles('scripts/fetch-fonts.ts') }}
+
+      - run: npm ci
+
+      # The default token is enough: the contribution calendar (including the private-contribution
+      # count shown on the public profile) and repository data are all public.
+      - name: Generate SVGs and README
+        run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Commits made with GITHUB_TOKEN do not trigger another run, so this cannot loop.
+      - name: Commit when something changed
+        run: |
+          git add -A assets/profile README.md
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(profile): refresh generated profile"
+          git push
