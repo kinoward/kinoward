@@ -1,5 +1,6 @@
 {
   "name": "kinoward-profile",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "Generator for the kinoward GitHub profile README: fetches GitHub data and renders animated dark/light SVGs.",
