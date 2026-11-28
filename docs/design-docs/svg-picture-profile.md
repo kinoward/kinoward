@@ -12,17 +12,18 @@ GitHub 只把 `kinoward/kinoward` 仓库的 `README.md` 显示在个人主页上
 
 ## 决策
 
-- 每个区块生成一张独立 SVG，深浅各一版，写到 `assets/profile/{name}-{dark|light}.svg`。
+- 每个区块生成独立 SVG，深浅各一版，写到 `assets/profile/{name}-{dark|light}.svg`。作品区把标题和各项目行分别制图，让每行都能拥有自己的仓库链接。
+- GitHub 贡献与 Token 各使用一张完整 SVG。每个主题共两张年历图片，各自包含年度总量、图例、七行日期格和跨格扫光。文档内的方格共享坐标系，README 中每张年历只有一个 `img`。用户选择在图中阅读年度趋势，取消逐日悬停提示。[逐日图片的历史性能对照](../troubleshooting/svg-rendering/animated-calendar-repaint.md)
 - `README.md` 用 `<picture>` + `<source media="(prefers-color-scheme: dark)">` 切换深浅版本；需要跳转的图片外面包 `<a>`。
-- 动画采用 SVG 内部的 CSS `@keyframes`，基础样式保留最终状态。开启“减弱动态效果”后关闭动画，技术栈跑马灯换成可换行的静态列表，所有条目都能看到。
+- 首屏、年历和联系区的动画采用 SVG 内部的 CSS `@keyframes`，基础样式保留最终状态。开启“减弱动态效果”后显示静止画面。页尾图标保持静态。
 - 字体只把用到的字形子集化后以 base64 `@font-face` 嵌入，位图以 data URI 嵌入。SVG 当图片显示时不能加载任何外部资源。
 - 以上全部由 `src/build.ts` 生成，`README.md` 和 `assets/profile/` 不手改。
 
 ## 影响
 
-- 正面：风格和动画完全可控，不依赖第三方统计服务；深浅两版随主题切换。
+- 正面：主页从仓库读取预先生成的深浅两版图片，颜色、字体和动效由本项目控制。GitHub 和 Vibe Usage 数据仅在构建时拉取。
 - 负面：
-  - 图片不能点击、没有实时时钟、有约 5 分钟缓存、只验证过 Chrome（见 [DEVELOPMENT.md 已知限制](../DEVELOPMENT.md#已知限制)）。
+  - README 外层链接能让整张图响应点击。单张 SVG 内的区域无法各自跳转，数字也只能随构建更新。[缓存和浏览器验证范围](../DEVELOPMENT.md#已知限制)
   - 单张 SVG 体积要控制，重复图形用 `<defs>` + `<use>` 复用。目前最大的是 `hero-dark.svg`，约 326 KB。
   - 视口外的图片要滚到可见时才开始动画，入场动画不能依赖页面加载时刻。
 
