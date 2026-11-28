@@ -50,8 +50,8 @@ async function renderProfile(stage: string) {
     'btn-projects': (m) => button(m, '查看作品', 'primary', true),
     'btn-contact': (m) => button(m, '联系我', 'ghost', false),
     stats: (m) => stats(m, data),
-    'projects-head': (m) => projectsHead(m, data, rows.length),
-    ...Object.fromEntries(rows.map((row, i) => [`project-${String(i + 1).padStart(2, '0')}`, (m: Mode) => projectRow(m, row, i)])),
+    'projects-head': (m) => projectsHead(m, rows.length),
+    ...Object.fromEntries(rows.map((row, i) => [`project-${String(i + 1).padStart(2, '0')}`, (m: Mode) => projectRow(m, row)])),
     telemetry: (m) => telemetry(m, data),
     contact: (m) => contact(m, data),
     ...Object.fromEntries(config.contact.links.map((l, i) => [`link-${i + 1}`, (m: Mode) => button(m, l.label, i ? 'ghost' : 'primary', !i)])),
@@ -73,7 +73,12 @@ async function renderProfile(stage: string) {
   console.log(`total (both themes) ${(total / 1024).toFixed(0)} KB`);
 
   const projectLinks = rows
-    .map((row, i) => `<a href="${esc(`https://github.com/${config.login}/${row.repo}`)}">${picture(`project-${String(i + 1).padStart(2, '0')}`, `${row.repo}：${row.desc}`)}</a>`)
+    .map((row, i) => {
+      const href = `https://github.com/${config.login}/${row.repo}`;
+      const label = [row.zh, row.repo, row.desc, `★ ${row.stars}`].filter(Boolean).join(' · ');
+      const image = picture(`project-${String(i + 1).padStart(2, '0')}`, label);
+      return `<a href="${esc(href)}" title="${esc(label)}">${image}</a>`;
+    })
     .join('\n');
   const contactLinks = config.contact.links.length
     ? `\n<p align="center">${config.contact.links.map((l, i) => `<a href="${esc(l.href)}">${picture(`link-${i + 1}`, l.label, '200')}</a>`).join('&nbsp;&nbsp;')}</p>\n`

@@ -4,8 +4,7 @@ import config from '../profile.config.ts';
 export interface Repo {
   name: string;
   stars: number;
-  pushedAt: string;
-  language: string | null;
+  description: string | null;
   isFork: boolean;
   isArchived: boolean;
 }
@@ -57,7 +56,7 @@ const LANGUAGE_PAGE = `edges { size node { name } } pageInfo { hasNextPage endCu
 const REPOSITORIES = `repositories(ownerAffiliations: OWNER, privacy: PUBLIC, first: 100, after: $after, orderBy: {field: NAME, direction: ASC}) {
   totalCount
   pageInfo { hasNextPage endCursor }
-  nodes { id name stargazerCount pushedAt isFork isArchived primaryLanguage { name } languages(first: 20) { ${LANGUAGE_PAGE} } }
+  nodes { id name stargazerCount description isFork isArchived languages(first: 20) { ${LANGUAGE_PAGE} } }
 }`;
 
 export async function fetchData(token: string): Promise<ProfileData> {
@@ -85,8 +84,7 @@ export async function fetchData(token: string): Promise<ProfileData> {
   const repos: Repo[] = nodes.map((n) => ({
     name: n.name,
     stars: n.stargazerCount,
-    pushedAt: n.pushedAt,
-    language: n.primaryLanguage?.name ?? null,
+    description: n.description,
     isFork: n.isFork,
     isArchived: n.isArchived,
   }));
