@@ -233,16 +233,21 @@ read_json_value() {
     fi
 }
 
-read_package_lock_version() {
-    local file_path="$PROJECT_ROOT/package-lock.json"
-    local lock_version=""
-    if [ -f "$file_path" ] && command -v jq >/dev/null 2>&1; then
-        lock_version="$(jq -r '.packages[""].version // empty' "$file_path" 2>/dev/null || true)"
-        if [ -z "$lock_version" ] || [ "$lock_version" = "null" ]; then
-            lock_version="$(jq -r '.version // empty' "$file_path" 2>/dev/null || true)"
-        fi
+package_lock_mismatches() {
+    local expected="$1" file="$PROJECT_ROOT/package-lock.json"
+    [ -f "$file" ] || return 0
+    if ! command -v jq >/dev/null 2>&1; then
+        printf '读取 package-lock.json 需要 jq'
+        return
     fi
-    printf '%s' "$lock_version"
+    jq -er --arg expected "$expected" '
+        [ {field: "version", value: .version},
+          (if .lockfileVersion >= 2 or has("packages")
+           then {field: "packages[\"\"].version", value: .packages[""].version}
+           else empty end) ]
+        | map(select(.value != $expected) | "package-lock.json.\(.field)=\(.value // "缺失")")
+        | join(", ")
+    ' "$file" || printf 'package-lock.json 解析失败'
 }
 
 extract_semver_token() {
@@ -278,9 +283,8 @@ read_changelog_version() {
 }
 
 check_release_version_sync() {
-    local package_version package_lock_version version_file manifest_version changelog_heading expected mismatches missing
+    local package_version lock_issues version_file manifest_version changelog_heading expected mismatches missing
     package_version="$(read_json_value "$PROJECT_ROOT/package.json" '.version')"
-    package_lock_version="$(read_package_lock_version)"
     version_file=""
     manifest_version="$(read_json_value "$PROJECT_ROOT/.release-please-manifest.json" '."."')"
     changelog_heading=""
@@ -305,7 +309,8 @@ check_release_version_sync() {
 
     if [ -n "$expected" ]; then
         [ -z "$package_version" ] || [ "$package_version" = "$expected" ] || mismatches="${mismatches:+$mismatches, }package.json=${package_version}"
-        [ -z "$package_lock_version" ] || [ "$package_lock_version" = "$expected" ] || mismatches="${mismatches:+$mismatches, }package-lock.json=${package_lock_version}"
+        lock_issues="$(package_lock_mismatches "$expected")"
+        [ -z "$lock_issues" ] || mismatches="${mismatches:+$mismatches, }$lock_issues"
         [ -z "$version_file" ] || [ "$version_file" = "$expected" ] || mismatches="${mismatches:+$mismatches, }VERSION=${version_file}"
         [ -z "$manifest_version" ] || [ "$manifest_version" = "$expected" ] || mismatches="${mismatches:+$mismatches, }manifest=${manifest_version}"
         [ -z "$changelog_heading" ] || [ "$changelog_heading" = "$expected" ] || mismatches="${mismatches:+$mismatches, }CHANGELOG=${changelog_heading}"
@@ -321,9 +326,8 @@ check_release_version_sync() {
 }
 
 check_project_version_sync() {
-    local package_version package_lock_version version_file changelog_heading expected mismatches missing
+    local package_version lock_issues version_file changelog_heading expected mismatches missing
     package_version="$(read_json_value "$PROJECT_ROOT/package.json" '.version')"
-    package_lock_version="$(read_package_lock_version)"
     version_file=""
     changelog_heading="$(read_changelog_version)"
     expected=""
@@ -347,13 +351,13 @@ check_project_version_sync() {
     [ -n "$changelog_heading" ] || missing="${missing:+$missing, }CHANGELOG.md"
 
     expected="$package_version"
-    [ -n "$expected" ] || expected="$package_lock_version"
     [ -n "$expected" ] || expected="$version_file"
     [ -n "$expected" ] || expected="$changelog_heading"
 
     if [ -n "$expected" ]; then
         [ -z "$package_version" ] || [ "$package_version" = "$expected" ] || mismatches="${mismatches:+$mismatches, }package.json=${package_version}"
-        [ -z "$package_lock_version" ] || [ "$package_lock_version" = "$expected" ] || mismatches="${mismatches:+$mismatches, }package-lock.json=${package_lock_version}"
+        lock_issues="$(package_lock_mismatches "$expected")"
+        [ -z "$lock_issues" ] || mismatches="${mismatches:+$mismatches, }$lock_issues"
         [ -z "$version_file" ] || [ "$version_file" = "$expected" ] || mismatches="${mismatches:+$mismatches, }VERSION=${version_file}"
         [ -z "$changelog_heading" ] || [ "$changelog_heading" = "$expected" ] || mismatches="${mismatches:+$mismatches, }CHANGELOG=${changelog_heading}"
     fi

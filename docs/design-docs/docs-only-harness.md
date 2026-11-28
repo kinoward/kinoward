@@ -29,7 +29,7 @@
 - 因为没有运行 `scaffold.sh --apply`，也就没有它的 capability-smoke 结果。
 - **以后不要直接重跑 `scaffold.sh --apply`。** 它会装上 commitlint 和 husky，并改写 `.gitignore`。
 - harness 文档已和上游模板不同，升级时不能整份覆盖：用 `docs/harness/sensors/scripts/diff-helper.sh merge-plan <现有文件> <新模板>` 逐个对比，只合并与已部署能力有关的改动。
-- 改版本号时，四处要一起改：`package.json`、`package-lock.json`、`VERSION`、`CHANGELOG.md`。
+- 版本基线涉及 `package.json`、`package-lock.json`、`VERSION` 和 `CHANGELOG.md`。锁文件的顶层 `version` 和 `packages[""].version` 都要与基线一致。
 
 ## 考虑的替代方案
 
