@@ -7,6 +7,7 @@
 - [AGENTS.md](AGENTS.md) - 当前索引
 - [svg-rendering/AGENTS.md](svg-rendering/AGENTS.md) - SVG 动画与渲染
 - [github-api/AGENTS.md](github-api/AGENTS.md) - GitHub API 数据解析
+- [ci-cd/AGENTS.md](ci-cd/AGENTS.md) - GitHub Actions 自动更新
 - `<category>/` - 项目新增的排障分类
 - `<category>/AGENTS.md` - 分类索引
 - `<category>/<issue>.md` - 单个排障条目
@@ -17,6 +18,7 @@
 
 - `svg-rendering/`：SVG 动画、定位、截图与 reduced-motion 问题
 - `github-api/`：GitHub 接口返回数据与解析问题
+- `ci-cd/`：每日自动更新 workflow 的问题
 
 ## 条目格式
 
