@@ -3,13 +3,12 @@
 import config from '../../profile.config.ts';
 import type { ProfileData } from '../data.ts';
 import { measure } from '../fonts.ts';
-import { BASE_CSS, Doc, r, truncate } from '../svg.ts';
+import { BASE_CSS, Doc, r, truncate, wrap } from '../svg.ts';
 import { PALETTES, type Mode } from '../theme.ts';
 import { shanghaiStamp } from '../time.ts';
 import { ODOMETER_CSS, heading, odometer } from './common.ts';
 
 const W = 1000;
-const H = 560;
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
 function contributionStats(days: ProfileData['calendar']['days']) {
@@ -35,7 +34,10 @@ export function telemetrySummary(data: ProfileData): string {
 
 export async function telemetry(mode: Mode, data: ProfileData): Promise<string> {
   const p = PALETTES[mode];
-  const d = new Doc(W, H, telemetrySummary(data));
+  const tickY = 520;
+  const staticRows = wrap(config.tech.join(' · '), 'body', 13, W - 32);
+  const staticBottom = tickY + 12 + Math.max(0, staticRows.length - 1) * 20;
+  const d = new Doc(W, staticBottom + 28, telemetrySummary(data));
   const days = data.calendar.days;
 
   // Calendar: weeks as columns, Sunday on top, like GitHub.
@@ -105,8 +107,6 @@ ${d.text(pct, { x: W, y, size: 12, stack: 'mono', fill: p.sub, anchor: 'end' })}
       return s;
     })
     .join('');
-  const tickY = 520;
-
   const css = `${BASE_CSS}${ODOMETER_CSS}
 .scanc{animation:scanc 4s linear infinite}
 @keyframes scanc{from{transform:translateX(-60px)}to{transform:translateX(${r(calW + 60)}px)}}
@@ -117,6 +117,8 @@ ${logCss.join('\n')}
 .tick{animation:tick ${r(tx / 30)}s linear infinite}
 @keyframes tick{to{transform:translateX(-${r(tx)}px)}}
 .cur{animation:blink 1s steps(1) infinite}
+.ticker-static{display:none}
+@media (prefers-reduced-motion:reduce){.ticker-motion{display:none}.ticker-static{display:inline}}
 `;
 
   const body = `<defs>
@@ -136,7 +138,10 @@ ${langs}
 <rect x=".5" y="${logTop + 0.5}" width="${W - 1}" height="${lines.length * 24 + 26}" rx="6" fill="none" stroke="${p.line}"/>
 ${logSvg}
 <rect class="cur" x="20" y="${logTop + 22 + lines.length * 24 - 12}" width="7" height="13" fill="${p.ink}"/>
-<rect y="${tickY - 26}" width="${W}" height="1" fill="${p.line}"/><rect y="${tickY + 12}" width="${W}" height="1" fill="${p.line}"/>
-<g mask="url(#fade)"><g transform="translate(0 ${tickY})"><g class="tick"><g>${one}</g><g transform="translate(${r(tx)} 0)">${one}</g><g transform="translate(${r(tx * 2)} 0)">${one}</g></g></g></g>`;
+<rect y="${tickY - 26}" width="${W}" height="1" fill="${p.line}"/>
+<g class="ticker-motion"><rect y="${tickY + 12}" width="${W}" height="1" fill="${p.line}"/>
+<g mask="url(#fade)"><g transform="translate(0 ${tickY})"><g class="tick"><g>${one}</g><g transform="translate(${r(tx)} 0)">${one}</g><g transform="translate(${r(tx * 2)} 0)">${one}</g></g></g></g></g>
+<g class="ticker-static">${staticRows.map((row, i) => d.text(row, { x: W / 2, y: tickY + i * 20, size: 13, stack: 'body', fill: p.ink, anchor: 'middle' })).join('\n')}
+<rect y="${staticBottom}" width="${W}" height="1" fill="${p.line}"/></g>`;
   return d.render(css, body);
 }

@@ -14,7 +14,7 @@ GitHub 只把 `kinoward/kinoward` 仓库的 `README.md` 显示在个人主页上
 
 - 每个区块生成一张独立 SVG，深浅各一版，写到 `assets/profile/{name}-{dark|light}.svg`。
 - `README.md` 用 `<picture>` + `<source media="(prefers-color-scheme: dark)">` 切换深浅版本；需要跳转的图片外面包 `<a>`。
-- 动画全部写在 SVG 内部的 CSS 里（`@keyframes`）。基础样式写最终状态，`@media (prefers-reduced-motion: reduce)` 关闭全部动画。
+- 动画采用 SVG 内部的 CSS `@keyframes`，基础样式保留最终状态。开启“减弱动态效果”后关闭动画，技术栈跑马灯换成可换行的静态列表，所有条目都能看到。
 - 字体只把用到的字形子集化后以 base64 `@font-face` 嵌入，位图以 data URI 嵌入。SVG 当图片显示时不能加载任何外部资源。
 - 以上全部由 `src/build.ts` 生成，`README.md` 和 `assets/profile/` 不手改。
 
