@@ -108,44 +108,30 @@ trap cleanup EXIT
 # 解析相对路径：给定 AGENTS.md 所在目录和链接目标，返回相对于项目根的路径
 # 参数: $1 = AGENTS.md 所在目录（相对于项目根）, $2 = 链接目标
 resolve_relative_path() {
-    local base_dir="$1"
-    local target="$2"
-
-    # 去掉 URL fragment
-    target="${target%%\#*}"
-
-    # 空目标
-    [ -z "$target" ] && { echo ""; return; }
-
-    # 如果以 / 开头，去掉前导 /
+    local base_dir="$1" target="${2%%\#*}" part normalized=""
+    local -a parts
+    [ -n "$target" ] || return 0
     case "$target" in
-        /*)
-            target="${target#/}"
-            ;;
+        /) printf '.\n'; return ;;
+        /*) target="${target#/}" ;;
+        *) target="$base_dir/$target" ;;
     esac
 
-    # 如果链接以 docs/ 等已知前缀开头，可能已经是相对于项目根的路径
-    # 检查 target 是否已存在于项目根
-    if [ -f "$PROJECT_ROOT/$target" ] || [ -d "$PROJECT_ROOT/$target" ]; then
-        echo "$target"
-        return
-    fi
-
-    # 拼接 base_dir 和 target，然后规范化
-    local combined
-    if [ "$base_dir" = "." ]; then
-        combined="$target"
-    else
-        combined="$base_dir/$target"
-    fi
-
-    # 规范化 .. 和 .
-    while echo "$combined" | grep -q '/\.\./\|/\.\.$\|/\./\|/\.$'; do
-        combined=$(echo "$combined" | sed 's|/\./|/|g; s|/\.$||')
-        combined=$(echo "$combined" | sed 's|/[^/]*/\.\./|/|g; s|/[^/]*/\.\.$||')
+    IFS=/ read -r -a parts <<< "$target"
+    for part in "${parts[@]}"; do
+        case "$part" in
+            ''|.) continue ;;
+            ..)
+                case "$normalized" in
+                    ''|*/..) normalized="$normalized/.." ;;
+                    *) normalized="${normalized%/*}" ;;
+                esac
+                ;;
+            *) normalized="$normalized/$part" ;;
+        esac
     done
-
-    echo "$combined"
+    normalized="${normalized#/}"
+    printf '%s\n' "${normalized:-.}"
 }
 
 # 从文件中提取所有 markdown 链接
