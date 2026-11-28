@@ -5,7 +5,7 @@
 ## 目录索引
 
 - [AGENTS.md](AGENTS.md) - 当前索引
-- [audit.sh](audit.sh) - 治理体系完整性诊断：`audit.sh [--json] <project-root>`
+- [audit.sh](audit.sh) - 检查根入口引用与 `docs/` 所有子目录的 AGENTS.md：`audit.sh [--json] <project-root>`
 - [check-consistency.sh](check-consistency.sh) - AGENTS 链接、索引、孤儿文件检查：`check-consistency.sh [--json] <project-root>`
 - [validate.sh](validate.sh) - 维护后状态校验（含版本文件一致性）：`validate.sh [--json] <project-root>`
 - [diff-helper.sh](diff-helper.sh) - 现有文件与新模板的差异：`diff-helper.sh merge-plan <existing> <incoming>`

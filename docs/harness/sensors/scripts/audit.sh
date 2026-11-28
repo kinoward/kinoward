@@ -107,41 +107,6 @@ json_escape() {
     printf '%s' "$s"
 }
 
-resolve_relative_path() {
-    local base_dir="$1"
-    local target="$2"
-
-    # 去掉 URL fragment
-    target="${target%%\#*}"
-
-    [ -z "$target" ] && { echo ""; return; }
-
-    case "$target" in
-        /*)
-            target="${target#/}"
-            ;;
-    esac
-
-    if [ -f "$PROJECT_ROOT/$target" ] || [ -d "$PROJECT_ROOT/$target" ]; then
-        echo "$target"
-        return
-    fi
-
-    local combined
-    if [ "$base_dir" = "." ]; then
-        combined="$target"
-    else
-        combined="$base_dir/$target"
-    fi
-
-    while echo "$combined" | grep -q '/\.\./\|/\.\.$\|/\./\|/\.$'; do
-        combined=$(echo "$combined" | sed 's|/\./|/|g; s|/\.$||')
-        combined=$(echo "$combined" | sed 's|/[^/]*/\.\./|/|g; s|/[^/]*/\.\.$||')
-    done
-
-    echo "$combined"
-}
-
 extract_markdown_links() {
     local file="$1"
     [ -f "$file" ] || return 0
@@ -251,7 +216,7 @@ if [ -f "$PROJECT_ROOT/AGENTS.md" ]; then
             continue
         fi
 
-        link="$(resolve_relative_path "." "$raw_link")"
+        link="${raw_link%%\#*}"
         [ -z "$link" ] && continue
         optional_capability="$(extract_optional_capability "$raw_line")"
         exists=false
@@ -291,38 +256,18 @@ else
 fi
 
 # 4. 子目录 AGENTS.md 检查
-SUBDIRS=(
-    "docs/harness"
-    "docs/harness/guides"
-    "docs/harness/sensors"
-    "docs/harness/sensors/scripts"
-    "docs/harness/sensors/reviews"
-    "docs/exec-plans"
-    "docs/exec-plans/active"
-    "docs/exec-plans/completed"
-    "docs/generated"
-    "docs/design-docs"
-    "docs/troubleshooting"
-    "docs/references"
-    "docs/references/research"
-    "docs/product-specs"
-    "docs/archive"
-    "docs/archive/product-specs"
-)
-for dir in "${SUBDIRS[@]}"; do
-    if [ -d "$PROJECT_ROOT/$dir" ]; then
-        if [ -f "$PROJECT_ROOT/$dir/AGENTS.md" ]; then
-            record_result "$dir/AGENTS.md" "pass" "$dir/AGENTS.md 存在"
-            log_text "  ✓ $dir/AGENTS.md"
+if [ -d "$PROJECT_ROOT/docs" ]; then
+    while IFS= read -r -d '' dir; do
+        index="${dir#"$PROJECT_ROOT"/}/AGENTS.md"
+        if [ -f "$dir/AGENTS.md" ]; then
+            record_result "$index" "pass" "$index 存在"
+            log_text "  ✓ $index"
         else
-            record_result "$dir/AGENTS.md" "warn" "$dir/ 目录存在但缺少 AGENTS.md"
-            log_text "  ⚠ $dir/ 存在但缺少 AGENTS.md"
+            record_result "$index" "fail" "${index%/AGENTS.md}/ 缺少 AGENTS.md"
+            log_text "  ✗ $index 缺失"
         fi
-    else
-        record_result "$dir/AGENTS.md" "warn" "$dir/ 目录不存在（可能已跳过）"
-        log_text "  - $dir/ 目录不存在（可能已跳过）"
-    fi
-done
+    done < <(find "$PROJECT_ROOT/docs" -mindepth 1 -type d -print0)
+fi
 
 # 5. 联动脚本与配置检查
 check_script() {
