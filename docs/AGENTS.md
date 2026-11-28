@@ -5,7 +5,7 @@
 ## 目录索引
 
 - [AGENTS.md](AGENTS.md) - 当前索引
-- [DEVELOPMENT.md](DEVELOPMENT.md) - 生成器开发说明：工作方式、命令、改内容、角色素材、已知限制
+- [DEVELOPMENT.md](DEVELOPMENT.md) - 生成器用法、内容配置、Token 统计口径、角色素材和已知限制
 - [harness/AGENTS.md](harness/AGENTS.md) - 治理规则、检查脚本、文档维护规范
 - [design-docs/AGENTS.md](design-docs/AGENTS.md) - 架构与设计决策
 - [product-specs/AGENTS.md](product-specs/AGENTS.md) - 项目状态与设计方向
