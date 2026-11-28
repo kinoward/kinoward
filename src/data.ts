@@ -43,35 +43,62 @@ async function gh(path: string, token: string, init?: RequestInit) {
   return res.json();
 }
 
+async function graphql(token: string, query: string, variables: Record<string, string | null>) {
+  const body = await gh('/graphql', token, { method: 'POST', body: JSON.stringify({ query, variables }) });
+  if (body.errors) throw new Error(`GraphQL: ${JSON.stringify(body.errors)}`);
+  return body.data;
+}
+
+const LANGUAGE_PAGE = `edges { size node { name } } pageInfo { hasNextPage endCursor }`;
+const REPOSITORIES = `repositories(ownerAffiliations: OWNER, privacy: PUBLIC, first: 100, after: $after, orderBy: {field: NAME, direction: ASC}) {
+  totalCount
+  pageInfo { hasNextPage endCursor }
+  nodes { id name stargazerCount pushedAt isFork primaryLanguage { name } languages(first: 20) { ${LANGUAGE_PAGE} } }
+}`;
+
 export async function fetchData(token: string): Promise<ProfileData> {
-  const query = `query($login: String!) {
+  const query = `query Profile($login: String!, $after: String) {
     user(login: $login) {
       createdAt
       followers { totalCount }
-      all: repositories(ownerAffiliations: OWNER, privacy: PUBLIC) { totalCount }
-      repositories(ownerAffiliations: OWNER, privacy: PUBLIC, first: 100, orderBy: {field: PUSHED_AT, direction: DESC}) {
-        nodes { name stargazerCount pushedAt isFork primaryLanguage { name } languages(first: 20) { edges { size node { name } } } }
-      }
+      ${REPOSITORIES}
       contributionsCollection {
         contributionCalendar { totalContributions weeks { contributionDays { date contributionCount contributionLevel } } }
       }
     }
   }`;
-  const body = await gh('/graphql', token, { method: 'POST', body: JSON.stringify({ query, variables: { login: config.login } }) });
-  if (body.errors) throw new Error(`GraphQL: ${JSON.stringify(body.errors)}`);
-  const u = body.data.user;
+  const { user: u } = await graphql(token, query, { login: config.login, after: null });
+  let page = u.repositories;
+  const nodes = [...page.nodes];
+  while (page.pageInfo.hasNextPage) {
+    const more = await graphql(token, `query Repositories($login: String!, $after: String!) {
+      user(login: $login) { ${REPOSITORIES} }
+    }`, { login: config.login, after: page.pageInfo.endCursor });
+    page = more.user.repositories;
+    nodes.push(...page.nodes);
+  }
 
-  const repos: Repo[] = u.repositories.nodes.map((n: any) => ({
+  const repos: Repo[] = nodes.map((n) => ({
     name: n.name,
     stars: n.stargazerCount,
     pushedAt: n.pushedAt,
     language: n.primaryLanguage?.name ?? null,
     isFork: n.isFork,
   }));
-  const own = u.repositories.nodes.filter((n: any) => !n.isFork);
+  const own = nodes.filter((n) => !n.isFork);
 
   const bytes = new Map<string, number>();
-  for (const n of own) for (const e of n.languages.edges) bytes.set(e.node.name, (bytes.get(e.node.name) ?? 0) + e.size);
+  for (const repo of own) {
+    let languages = repo.languages;
+    while (true) {
+      for (const edge of languages.edges) bytes.set(edge.node.name, (bytes.get(edge.node.name) ?? 0) + edge.size);
+      if (!languages.pageInfo.hasNextPage) break;
+      const more = await graphql(token, `query RepositoryLanguages($id: ID!, $after: String!) {
+        node(id: $id) { ... on Repository { languages(first: 100, after: $after) { ${LANGUAGE_PAGE} } } }
+      }`, { id: repo.id, after: languages.pageInfo.endCursor });
+      languages = more.node.languages;
+    }
+  }
   const totalBytes = [...bytes.values()].reduce((a, b) => a + b, 0);
   const languages = [...bytes]
     .sort((a, b) => b[1] - a[1])
@@ -87,8 +114,8 @@ export async function fetchData(token: string): Promise<ProfileData> {
     generatedAt: new Date().toISOString(),
     createdAt: u.createdAt,
     followers: u.followers.totalCount,
-    publicRepos: u.all.totalCount,
-    stars: own.reduce((s: number, n: any) => s + n.stargazerCount, 0),
+    publicRepos: u.repositories.totalCount,
+    stars: own.reduce((s, n) => s + n.stargazerCount, 0),
     repos,
     calendar: { total: cal.totalContributions, days },
     languages,
