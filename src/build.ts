@@ -12,8 +12,8 @@ import { contact } from './sections/contact.ts';
 import { hero } from './sections/hero.ts';
 import { projectRow, projectRows, projectsHead } from './sections/projects.ts';
 import { rider } from './sections/rider.ts';
-import { stats } from './sections/stats.ts';
-import { telemetry } from './sections/telemetry.ts';
+import { stats, statsSummary } from './sections/stats.ts';
+import { telemetry, telemetrySummary } from './sections/telemetry.ts';
 import { esc } from './svg.ts';
 import { MODES, type Mode } from './theme.ts';
 
@@ -88,7 +88,7 @@ ${picture('hero', `${config.name} — ${config.role}`)}
 
 <a href="#projects">${picture('btn-projects', '查看作品', '200')}</a>&nbsp;&nbsp;<a href="#contact">${picture('btn-contact', '联系我', '200')}</a>
 
-${picture('stats', 'GitHub 数据')}
+${picture('stats', statsSummary(data))}
 
 </div>
 
@@ -101,7 +101,7 @@ ${picture('rider', '人物设定：奇诺与赫尔墨斯')}
 ${picture('projects-head', '我做的东西：项目清单')}
 ${projectLinks}
 
-${picture('telemetry', '贡献与语言数据')}
+${picture('telemetry', telemetrySummary(data))}
 
 <a id="contact"></a>
 

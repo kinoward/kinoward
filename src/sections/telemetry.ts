@@ -20,9 +20,22 @@ function contributionStats(days: ProfileData['calendar']['days']) {
   return { active, busiest };
 }
 
+const percentage = (share: number) => `${(share * 100).toFixed(1)}%`;
+const logLine = (entry: ProfileData['log'][number]) => `[${shanghaiStamp(entry.at)}] ${entry.text}`;
+
+export function telemetrySummary(data: ProfileData): string {
+  const { active, busiest } = contributionStats(data.calendar.days);
+  return [
+    `近一年贡献 ${data.calendar.total} 次，分布在 ${active} 天。贡献最多的星期：${busiest}。`,
+    `主要语言占比：${data.languages.map((l) => `${l.name} ${percentage(l.share)}`).join('、') || '暂无'}。`,
+    `近期动态：${data.log.map(logLine).join('；') || '暂无'}。`,
+    `技术栈：${config.tech.join('、')}。`,
+  ].join('');
+}
+
 export async function telemetry(mode: Mode, data: ProfileData): Promise<string> {
   const p = PALETTES[mode];
-  const d = new Doc(W, H, `${config.name} 的贡献与语言数据`);
+  const d = new Doc(W, H, telemetrySummary(data));
   const days = data.calendar.days;
 
   // Calendar: weeks as columns, Sunday on top, like GitHub.
@@ -53,7 +66,7 @@ ${d.text('贡献最多的星期', { x: 400, y: sy + 24, size: 11, stack: 'caps',
   const langs = data.languages
     .map((l, i) => {
       const y = 118 + i * 34;
-      const pct = `${(l.share * 100).toFixed(1)}%`;
+      const pct = percentage(l.share);
       return `${d.text(l.name, { x: 640, y, size: 13, stack: 'body', fill: p.ink })}
 ${d.text(pct, { x: W, y, size: 12, stack: 'mono', fill: p.sub, anchor: 'end' })}
 <rect x="640" y="${y + 9}" width="360" height="2" fill="${p.line}"/>
@@ -63,7 +76,7 @@ ${d.text(pct, { x: W, y, size: 12, stack: 'mono', fill: p.sub, anchor: 'end' })}
 
   // Mission log: each line types in during its slot of one shared cycle, then all clear and repeat.
   const logTop = 318;
-  const lines = data.log.map((l) => truncate(`[${shanghaiStamp(l.at)}] ${l.text}`, 'mono', 12.5, 940));
+  const lines = data.log.map((entry) => truncate(logLine(entry), 'mono', 12.5, 940));
   const per = lines.map((t) => Math.max(0.6, [...t].length * 0.035));
   const cycle = per.reduce((a, b) => a + b + 0.35, 0) + 4;
   let t = 0.6;
