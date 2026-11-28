@@ -8,7 +8,7 @@
 2. `src/sections/*.ts` 把数据填进 SVG 模板，每个区块生成深色、浅色两张图。动画全部写在 SVG 内部的 CSS 里。
 3. `src/fonts.ts` 只把每张图用到的字形嵌进去（Barlow、Noto Sans SC、JetBrains Mono，均为 OFL 开源字体），SVG 当图片显示时不会去加载外部字体。
 4. `src/build.ts` 写出 `assets/profile/*.svg` 和 `README.md`。README 用 `<picture>` 按访客的 GitHub 主题切换深浅两版，用 `<a>` 包住图片做链接。
-5. `.github/workflows/profile.yml` 每天北京时间 08:00 运行一次，内容有变化才提交。改动配置或模板并推送到 `main` 时也会自动运行。
+5. `.github/workflows/profile.yml` 每天北京时间 08:00 运行，推送配置或模板到 `main` 时也会运行，有变化才提交（[ADR-0002](design-docs/ADR-0002-daily-actions-regeneration.md)）。
 
 ## 常用命令
 
@@ -36,16 +36,12 @@ npm run shots                             # 用 Chrome 给两个预览页截全�
 python3 scripts/make-sprites.py           # 需要 Pillow；读取 assets/kino/generated/frames/
 ```
 
-骑行 GIF 每轮 2.4 秒，完整版为 896 × 352 像素，480 × 189 像素的预览版各小于 300 KB。
-
-| 场景 | 完整版 | 预览版 |
-| --- | --- | --- |
-| 深色 | [kino-dark.gif](../assets/kino/generated/kino-dark.gif) | [preview-dark.gif](../assets/kino/generated/preview-dark.gif) |
-| 浅色 | [kino-light.gif](../assets/kino/generated/kino-light.gif) | [preview-light.gif](../assets/kino/generated/preview-light.gif) |
+骑行 GIF（深浅两版的完整版和预览版）也在 `assets/kino/generated/`，规格见制作记录。
 
 ## 已知限制
 
-- 图片里的内容不能点击，也不知道当前时间，所以没有实时时钟；“T+ 天数”和数据每天更新一次。
-- 仓库里的图片有约 5 分钟缓存。
-- 公开仓库 60 天没有活动时，GitHub 会停用定时任务。生成器每天都会提交一次（天数在变），目前视为足够；若在 Actions 页面看到停用提示，手动重新启用即可。
-- 目前只在 Chrome 上验证过；手机端暂未单独适配。
+- 图片内容不能点击，也不知道当前时间，所以没有实时时钟；“T+ 天数”和数据每天更新一次。
+- 仓库里的图片约有 5 分钟缓存，改动不会马上出现在主页上。
+- 公开仓库 60 天没有活动时，GitHub 会停用定时任务。每天的机器人提交可以维持活动；如果 Actions 页面出现停用提示，手动重新启用即可。
+- 只在 Chrome 上验证过；手机端未单独适配。
+- SVG 图片模式的详细能力边界见 [调研](references/research/2026-11-28-v1/svg-as-image-limits.md)。
