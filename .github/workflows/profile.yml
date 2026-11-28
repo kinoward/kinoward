@@ -46,7 +46,9 @@ jobs:
       - name: Generate and publish from the latest branch revision
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VIBE_USAGE_API_KEY: ${{ secrets.VIBE_USAGE_API_KEY }}
         run: |
+          : "${VIBE_USAGE_API_KEY:?Set the VIBE_USAGE_API_KEY repository secret}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cached_fonts=$(git rev-parse HEAD:scripts/fetch-fonts.ts)
