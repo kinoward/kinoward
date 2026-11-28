@@ -20,6 +20,8 @@ GITHUB_TOKEN=$(gh auth token) npm run preview # 经 GitHub Markdown 接口渲染
 npm run shots                             # 用 Chrome 给两个预览页截全页图（只测 Chrome）
 ```
 
+截图前先运行 `npm run preview`。两个预览页和各自引用的 SVG 都要可读，`npm run shots` 才能保存相应截图。
+
 ## 改内容
 
 - 文案、项目清单、中文说明、技术栈、对讲消息、联系按钮：编辑 `profile.config.ts`。
