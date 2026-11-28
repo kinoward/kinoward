@@ -5,6 +5,7 @@
 ## 目录索引
 
 - [AGENTS.md](AGENTS.md) - 当前索引
+- [svg-rendering/AGENTS.md](svg-rendering/AGENTS.md) - SVG 动画与渲染
 - `<category>/` - 项目新增的排障分类
 - `<category>/AGENTS.md` - 分类索引
 - `<category>/<issue>.md` - 单个排障条目
@@ -13,10 +14,7 @@
 
 ## 分类
 
-<!-- 按项目需要创建子目录，例如： -->
-<!-- - build-env/ — 构建工具、环境、语言配置问题 -->
-<!-- - ci-cd/ — CI/CD 流程问题 -->
-<!-- - testing/ — 测试相关问题 -->
+- `svg-rendering/`：SVG 动画、定位、截图与 reduced-motion 问题
 
 ## 条目格式
 
