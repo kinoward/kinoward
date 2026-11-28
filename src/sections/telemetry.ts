@@ -10,6 +10,10 @@ const GRID_WIDTH = W - LEFT;
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 const number = new Intl.NumberFormat('en-US');
 const compact = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 });
+const TOKEN_NOTES = [
+  'Vibe Usage · 近 365 天已同步记录 · 含缓存读写',
+  '灰格表示同步记录合计为 0，未同步的历史用量不在统计内。',
+];
 const HEAT = {
   contributions: {
     light: ['#e4e8eb', '#9be9a8', '#40c463', '#30a14e', '#216e39'],
@@ -45,7 +49,8 @@ export function calendars(data: ProfileData): Calendar[] {
 }
 
 export function calendarSummary(chart: Calendar) {
-  return `${chart.label}，过去一年共 ${number.format(chart.total)} ${chart.unit}，活跃 ${chart.days.filter(d => d.count > 0).length} 天`;
+  const summary = `${chart.label}，过去一年共 ${number.format(chart.total)} ${chart.unit}，活跃 ${chart.days.filter(d => d.count > 0).length} 天`;
+  return chart.name === 'tokens' ? `${summary}。${TOKEN_NOTES.join('。')}` : summary;
 }
 
 function months(d: Doc, chart: Calendar, mode: Mode, pitch: number) {
@@ -68,7 +73,7 @@ export async function renderCalendar(mode: Mode, chart: Calendar) {
   const pitch = GRID_WIDTH / chart.columns;
   const gridHeight = 7 * pitch;
   const top = first ? 57 : 39;
-  const d = new Doc(W, Math.ceil(top + gridHeight + 1), calendarSummary(chart));
+  const d = new Doc(W, Math.ceil(top + gridHeight + 1 + (first ? 0 : 50)), calendarSummary(chart));
   const y = first ? 23 : 28;
   const value = first ? number.format(chart.total) : compact.format(chart.total);
   const valueX = 140;
@@ -109,5 +114,8 @@ export async function renderCalendar(mode: Mode, chart: Calendar) {
 <g class="days">${cells.join('\n')}</g>
 <g clip-path="url(#grid)"><rect class="scan" width="${beam}" height="${r(gridHeight)}" fill="url(#beam)"/></g>
 </g>`,
+    ...(!first ? TOKEN_NOTES.map((note, i) => d.text(note, {
+      x: 0, y: top + gridHeight + 22 + i * 20, size: 12.5, stack: 'body', fill: p.sub,
+    })) : []),
   ].join('\n'));
 }
