@@ -31,13 +31,16 @@ for (const [mode, t] of Object.entries(THEMES)) {
   // <picture> picks by the OS preference; force the theme being previewed instead.
   const body = linkedHtml
     .replace(/<themed-picture[^>]*>|<\/themed-picture>/g, '')
-    .replace(/<picture>[\s\S]*?<img ([^>]*?)src="([^"]+)-light\.svg"([^>]*)>\s*<\/picture>/g, (_m, a, src, b) => `<img ${a}src="../${src}-${mode}.svg"${b}>`);
+    .replace(/<picture>[\s\S]*?<img ([^>]*?)src="([^"]+)-light\.svg"([^>]*)>\s*<\/picture>/g,
+      (_m, a, src, b) => `<img ${a}src="${src}-${mode}.svg"${b}>`)
+    .replace(/(<img\b[^>]*?\bsrc=")assets\/profile\//g, '$1../assets/profile/');
   const page = `<!doctype html><html><head><meta charset="utf-8"><title>profile preview · ${mode}</title>
 <style>
-body{margin:0;background:${t.bg};color:${t.fg};font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html{color-scheme:${mode}}
+body{margin:0;background:${t.bg};color:${t.fg};font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .box{max-width:838px;margin:24px auto;border:1px solid ${t.border};border-radius:6px;padding:24px}
 .markdown-body img{max-width:100%;box-sizing:content-box;background-color:${t.bg}}
-.markdown-body p,.markdown-body div{margin:0 0 16px}
+.markdown-body p,.markdown-body>div{margin:0 0 16px}
 .markdown-body a{color:#4493f8}
 </style></head><body><div class="box"><article class="markdown-body">${body}</article></div></body></html>`;
   await writeFile(join(ROOT, 'preview', `${mode}.html`), page);
