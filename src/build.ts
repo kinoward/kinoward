@@ -12,6 +12,7 @@ import { contact } from './sections/contact.ts';
 import { hero } from './sections/hero.ts';
 import { projectRow, projectRows, projectsHead } from './sections/projects.ts';
 import { stats, statsSummary } from './sections/stats.ts';
+import { tags, tagsSummary } from './sections/tags.ts';
 import { calendars, calendarSummary, renderCalendar } from './sections/telemetry.ts';
 import { esc } from './svg.ts';
 import { MODES, type Mode } from './theme.ts';
@@ -59,6 +60,7 @@ async function renderProfile(stage: string) {
     ...Object.fromEntries(rows.map((row, i) => [`project-${String(i + 1).padStart(2, '0')}`, (m: Mode) => projectRow(m, row)])),
     ...Object.fromEntries(charts.map(chart => [`${chart.name}-calendar`, (m: Mode) => renderCalendar(m, chart)])),
     contact: (m) => contact(m, data),
+    tags: (m) => tags(m, data),
     ...Object.fromEntries(config.contact.links.map((l, i) => [`link-${i + 1}`, (m: Mode) => button(m, l.label, i ? 'ghost' : 'primary', !i)])),
   };
 
@@ -110,7 +112,10 @@ ${charts.map(chart => picture(`${chart.name}-calendar`, calendarSummary(chart)))
 <a id="contact"></a>
 
 ${picture('contact', config.contact.headline)}
-${contactLinks}`;
+${contactLinks}
+
+${picture('tags', tagsSummary(data))}
+`;
   await writeFile(join(stage, 'README.md'), readme);
   return `${rows.length} projects · data from ${data.generatedAt}`;
 }

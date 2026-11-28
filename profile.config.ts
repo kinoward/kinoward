@@ -34,7 +34,14 @@ const config = {
     { repo: 'kinoward', desc: '就是你正在看的这个主页' },
   ] satisfies ProjectEntry[],
 
-  tech: ['React', 'TypeScript', 'Node.js', 'Python', 'Swift', 'Shell', 'WXT', 'Vite', 'Tailwind', 'Vercel', 'Claude Code', 'DeepSeek', '摄影', '旅行'],
+  tech: {
+    languages: ['TypeScript', 'Python', 'Swift', 'Shell', 'Markdown'],
+    tools: [
+      'React', 'Vue.js', 'Node.js', 'Vite', 'WXT', 'Tailwind', 'Sass', 'ECharts', 'Three.js',
+      'WebAssembly', 'FFmpeg', 'Git', 'GitHub Actions', 'npm', 'Vercel', 'Claude Code', 'DeepSeek',
+    ],
+    interests: ['摄影', '旅行'],
+  },
   comms: ['下一站去哪儿？', '这一站拍够了吗？', '油还够跑 300 公里', '今天提交了吗？', '前面有家咖啡馆'],
 
   contact: {
