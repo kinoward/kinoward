@@ -5,7 +5,7 @@ import type { ProfileData } from '../data.ts';
 import { measure } from '../fonts.ts';
 import { BASE_CSS, Doc, dataUri, r, rng, wrap } from '../svg.ts';
 import { PALETTES, type Mode } from '../theme.ts';
-import { daysSince, shanghaiDate } from '../time.ts';
+import { shanghaiDate } from '../time.ts';
 
 const W = 1000;
 const H = 480;
@@ -56,7 +56,7 @@ export async function hero(mode: Mode, data: ProfileData): Promise<string> {
 
   const intro = wrap(config.intro, 'body', 15.5, 430);
   const eyebrow = `${config.status} · ${config.coords} · ${config.city}`;
-  const updated = `UPDATED ${shanghaiDate(data.generatedAt)} · T+ ${daysSince(data.createdAt, data.generatedAt)}D`;
+  const updated = `UPDATED ${shanghaiDate(data.generatedAt)}`;
 
   const css = `${BASE_CSS}
 .tw{animation:tw var(--t) ease-in-out infinite;animation-delay:var(--d)}

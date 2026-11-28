@@ -1,57 +1,49 @@
-// Spec strip under the hero: five big numbers that roll into place.
+// Account age leads the header, followed by public repository and audience metrics.
 import config from '../../profile.config.ts';
 import type { ProfileData } from '../data.ts';
 import { measure } from '../fonts.ts';
-import { BASE_CSS, Doc, r } from '../svg.ts';
+import { Doc } from '../svg.ts';
 import { PALETTES, type Mode } from '../theme.ts';
 import { daysSince } from '../time.ts';
-import { ODOMETER_CSS, odometer } from './common.ts';
 
-const W = 1000;
-const H = 112;
+const W = 880;
+const H = 108;
 const fmt = (n: number) => n.toLocaleString('en-US');
 
-function statCells(data: ProfileData) {
+function metrics(data: ProfileData) {
+  const archived = data.repos.filter(repo => repo.isArchived).length;
   return [
-    { value: fmt(data.stars), prefix: '', suffix: ' ★', label: 'STARS' },
-    { value: fmt(data.followers), prefix: '', suffix: '', label: '关注者' },
-    { value: fmt(data.publicRepos), prefix: '', suffix: '', label: '公开仓库' },
-    { value: fmt(daysSince(data.createdAt, data.generatedAt)), prefix: 'T+ ', suffix: ' 天', label: '加入 GITHUB 至今' },
-    { value: fmt(data.calendar.total), prefix: '', suffix: '', label: '近一年贡献' },
+    { label: '公开仓库（活跃）', value: fmt(data.repos.length - archived) },
+    { label: '公开仓库（归档）', value: fmt(archived) },
+    { label: '获得 Stars', value: fmt(data.stars) },
+    { label: '关注者', value: fmt(data.followers) },
   ];
 }
 
 export function statsSummary(data: ProfileData): string {
-  const values = statCells(data).map((c) => `${c.label} ${c.value}${c.suffix}`);
-  return `${config.name} 的 GitHub 数据。${values.join('，')}。`;
+  const counts = metrics(data).map(({ label, value }) => `${label} ${value}`);
+  return `${config.name} 加入 GitHub ${fmt(daysSince(data.createdAt, data.generatedAt))} 天，${counts.join('，')}。`;
 }
 
 export async function stats(mode: Mode, data: ProfileData): Promise<string> {
   const p = PALETTES[mode];
   const d = new Doc(W, H, statsSummary(data));
-  const cells = statCells(data);
-  const cw = W / cells.length;
-  const y = 58;
-  const size = 34;
-  const out: string[] = [];
-  cells.forEach((c, i) => {
-    const cx = cw * i + cw / 2;
-    const pw = c.prefix ? measure(c.prefix, 'num', 20) : 0;
-    const vw = measure(c.value, 'num', size);
-    const sw = c.suffix ? measure(c.suffix, 'body', 16) : 0;
-    let x = cx - (pw + vw + sw) / 2;
-    const g: string[] = [];
-    if (c.prefix) g.push(d.text(c.prefix, { x, y, size: 20, stack: 'num', fill: p.sub }));
-    x += pw;
-    g.push(odometer(d, c.value, { x, y, size, stack: 'num', fill: p.ink, clipId: 'row', delay: 0.4 + i * 0.12 }));
-    x += vw;
-    if (c.suffix) g.push(d.text(c.suffix, { x, y, size: 16, stack: 'body', fill: p.sub }));
-    g.push(d.text(c.label, { x: cx, y: 86, size: 11, stack: 'caps', fill: p.sub, tracking: 2.2, anchor: 'middle' }));
-    out.push(`<g class="rise" style="animation-delay:${r(0.1 + i * 0.08)}s">${g.join('')}</g>`);
-    if (i) out.push(`<rect x="${r(cw * i)}" y="14" width="1" height="${H - 28}" fill="${p.line}"/>`);
-  });
-  const body = `<defs><clipPath id="row"><rect x="0" y="${y - size - 2}" width="${W}" height="${size + 12}"/></clipPath></defs>
-<rect y="0" width="${W}" height="1" fill="${p.line}"/><rect y="${H - 1}" width="${W}" height="1" fill="${p.line}"/>
-${out.join('\n')}`;
-  return d.render(BASE_CSS + ODOMETER_CSS, body);
+  const age = fmt(daysSince(data.createdAt, data.generatedAt));
+  const x = 2;
+  const ageSize = 48;
+  const body = [
+    `<path d="M0 .5H${W}M0 ${H - 0.5}H${W}" fill="none" stroke="${p.line}"/>`,
+    d.text(age, { x, y: 59, size: ageSize, stack: 'title', fill: p.ink }),
+    d.text('天', { x: x + measure(age, 'title', ageSize) + 8, y: 59, size: 20, stack: 'zhMed', fill: p.ink }),
+    d.text('加入 GitHub 至今', { x, y: 86, size: 14, stack: 'body', fill: p.sub }),
+    `<path d="M240 20v67" stroke="${p.line}"/>`,
+  ];
+  for (const [i, { label, value }] of metrics(data).entries()) {
+    const left = 268 + i * 159;
+    body.push(
+      d.text(value, { x: left, y: 59, size: 34, stack: 'title', fill: p.ink }),
+      d.text(label, { x: left, y: 86, size: 14, stack: 'body', fill: p.sub }),
+    );
+  }
+  return d.render('', body.join('\n'));
 }
