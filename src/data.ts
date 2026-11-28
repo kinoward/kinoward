@@ -34,13 +34,16 @@ export interface ProfileData {
 
 const LEVEL: Record<string, Day['level']> = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 };
 
-async function gh(path: string, token: string, init?: RequestInit) {
+async function gh(path: string, token: string, { optionalCommit, ...init }: RequestInit & { optionalCommit?: string } = {}) {
   const res = await fetch(`https://api.github.com${path}`, {
     ...init,
-    headers: { authorization: `bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'profile-generator', ...init?.headers },
+    headers: { authorization: `bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'profile-generator', ...init.headers },
   });
-  if (!res.ok) throw new Error(`GitHub API ${path} → HTTP ${res.status}: ${await res.text()}`);
-  return res.json();
+  if (res.ok) return res.json();
+  const error = await res.text();
+  const missingSha = res.status === 422 && error.includes(`"No commit found for SHA: ${optionalCommit}"`);
+  if (optionalCommit && (res.status === 404 || missingSha)) return null;
+  throw new Error(`GitHub API ${path} → HTTP ${res.status}: ${error}`);
 }
 
 async function graphql(token: string, query: string, variables: Record<string, string | null>) {
@@ -146,7 +149,7 @@ async function fetchLog(token: string): Promise<LogLine[]> {
     if (mine.length >= LIMIT) break;
     if (e.type === 'ReleaseEvent' && own(e)) add(mine, e.created_at, `发布 ${short(e.repo.name)} ${e.payload.release?.tag_name ?? ''}`.trim());
     else if (e.type === 'PushEvent' && own(e) && e.payload.head) {
-      const c = await gh(`/repos/${e.repo.name}/commits/${e.payload.head}`, token).catch(() => null);
+      const c = await gh(`/repos/${e.repo.name}/commits/${e.payload.head}`, token, { optionalCommit: e.payload.head });
       const msg: string | undefined = c?.commit?.message?.split('\n')[0];
       if (msg?.startsWith('Merge ')) continue;
       add(mine, e.created_at, msg ? `推送 ${short(e.repo.name)} · ${msg}` : `推送 ${short(e.repo.name)}`);
