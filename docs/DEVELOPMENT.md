@@ -25,7 +25,7 @@ npm run shots                             # 用 Chrome 给两个预览页截全�
 ## 改内容
 
 - 文案、项目清单、中文说明、技术栈、对讲消息、联系按钮：编辑 `profile.config.ts`。
-- `contact.links` 为空时不显示联系按钮；填入 `{ label, href }` 后会在联系区下方生成可点击的按钮。
+- 首屏的“联系我”始终跳转到页脚联系区。`contact.links` 的每个 `{ label, href }` 在页脚生成一个渠道按钮，数组为空时联系区保留文案和动画。
 - 项目按 Stars 排序；近 `activeWithinDays` 天内有推送的显示“运行中”，否则显示“已入轨”。
 
 ## 角色素材
