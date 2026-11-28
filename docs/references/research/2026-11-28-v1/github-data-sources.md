@@ -2,7 +2,7 @@
 
 ## 背景
 
-主页上的数字都在生成时从 GitHub API 拉取（`src/data.ts`），每天由 Actions 更新（见 [ADR-0002](../../../design-docs/ADR-0002-daily-actions-regeneration.md)）。下面记录各项数据的口径和已知差异。
+主页上的数字都在生成时从 GitHub API 拉取（`src/data.ts`），每天由 Actions 更新（见 [每日自动更新](../../../design-docs/daily-actions-regeneration.md)）。下面记录各项数据的口径和已知差异。
 
 ## 结论
 

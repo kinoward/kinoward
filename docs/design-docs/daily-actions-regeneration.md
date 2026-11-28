@@ -1,4 +1,4 @@
-# ADR-0002：每天用 GitHub Actions 重新生成主页并提交回 main
+# 每天用 GitHub Actions 重新生成主页并提交回 main
 
 ## 状态
 

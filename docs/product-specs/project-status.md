@@ -1,10 +1,10 @@
 # 项目状态快照
 
-> 更新于 2026-11-28。只写当前阶段和下一步；历史记录看 git log，决策看 ADR。
+> 更新于 2026-11-28。只写当前阶段和下一步；历史记录看 git log，决策看 `docs/design-docs/`。
 
 ## 当前状态
 
-- 阶段：已上线，日常维护。主页每天由 GitHub Actions 自动更新（[ADR-0002](../design-docs/ADR-0002-daily-actions-regeneration.md)）。
+- 阶段：已上线，日常维护。主页每天由 GitHub Actions 自动更新（[每日自动更新](../design-docs/daily-actions-regeneration.md)）。
 - 里程碑：不发版本号；当前目标是主页稳定自动更新。
 - 进行中：无。
 

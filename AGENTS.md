@@ -11,20 +11,20 @@
 
 - [AGENTS.md](AGENTS.md) - 当前索引
 - [CLAUDE.md](CLAUDE.md) - 只含 `@AGENTS.md`
-- [docs/AGENTS.md](docs/AGENTS.md) - 文档：开发说明、治理规则、ADR、排障、调研、项目状态
+- [docs/AGENTS.md](docs/AGENTS.md) - 文档：开发说明、治理规则、设计决策、排障、调研、项目状态
 - `profile.config.ts` - 主页文案、项目清单、技术栈等手写内容
 - `src/` - 生成器源码（数据拉取、各区块 SVG、字体子集、README 输出）
 - `scripts/` - 字体下载、精灵图、预览与截图脚本
 - `assets/` - 角色素材（`kino/`）与生成的主页图片（`profile/`）
 - `README.md` - 生成的 GitHub 主页内容，不要手改
 - `.github/workflows/profile.yml` - 每天自动重新生成主页
-- `VERSION`、`CHANGELOG.md` - 版本基线，仅供 `validate.sh` 校验，见 ADR-0003
+- `VERSION`、`CHANGELOG.md` - 版本基线，仅供 `validate.sh` 校验，见 [文档体系部署范围](docs/design-docs/docs-only-harness.md)
 
 目录索引变化时，必须同步更新本区块；含目录、文件或能力部署清单变化。
 
 ## 已部署能力
 
-只部署了大禹治库的文档体系（`core`、`ai.execution`、`ai.memory`、`knowledge.*`、`project.context`），没有提交格式校验、`.gitignore` 管理和 GitHub Issue / PR / 分支保护 / 发布能力。原因和升级注意事项见 [ADR-0003](docs/design-docs/ADR-0003-docs-only-harness.md)。
+只部署了大禹治库的文档体系（`core`、`ai.execution`、`ai.memory`、`knowledge.*`、`project.context`），没有提交格式校验、`.gitignore` 管理和 GitHub Issue / PR / 分支保护 / 发布能力。原因和升级注意事项见 [文档体系部署范围](docs/design-docs/docs-only-harness.md)。
 
 检查脚本需手动运行，用法见 [docs/harness/sensors/scripts/AGENTS.md](docs/harness/sensors/scripts/AGENTS.md)。
 

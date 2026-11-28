@@ -2,7 +2,7 @@
 
 ## 背景
 
-个人主页就是 `kinoward/kinoward` 的 `README.md`。GitHub 渲染 Markdown 时会过滤 HTML，能用什么、不能用什么，直接决定了主页的实现方式（见 [ADR-0001](../../../design-docs/ADR-0001-svg-picture-profile.md)）。
+个人主页就是 `kinoward/kinoward` 的 `README.md`。GitHub 渲染 Markdown 时会过滤 HTML，能用什么、不能用什么，直接决定了主页的实现方式（见 [主页渲染方案](../../../design-docs/svg-picture-profile.md)）。
 
 ## 结论
 

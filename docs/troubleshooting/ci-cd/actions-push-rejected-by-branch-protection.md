@@ -12,4 +12,4 @@
 - 再手动触发一次 workflow，运行成功（run `46146034201`）。
 - 同时按用户要求关闭了仓库的"合并后自动删除分支"（`delete_branch_on_merge=false`）。
 
-**预防**: 以后如果要恢复 `main` 的保护，生成结果就不能直接推 `main`，比如改推到单独的 output 分支，并让 README 引用该分支的图片。否则每日更新会再次失败。背景见 [ADR-0002](../../design-docs/ADR-0002-daily-actions-regeneration.md)。
+**预防**: 以后如果要恢复 `main` 的保护，生成结果就不能直接推 `main`，比如改推到单独的 output 分支，并让 README 引用该分支的图片。否则每日更新会再次失败。背景见 [每日自动更新](../../design-docs/daily-actions-regeneration.md)。
