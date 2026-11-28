@@ -26,6 +26,8 @@
 <a href="https://github.com/kinoward/kinoward" title="kinoward · 就是你正在看的这个主页 · ★ 0"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/project-12-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/project-12-light.svg"><img alt="kinoward · 就是你正在看的这个主页 · ★ 0" src="assets/profile/project-12-light.svg" width="100%"></picture></a>
 <a href="https://github.com/kinoward/university" title="university · 大学期间的学习文档或复习资料 · ★ 0"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/project-13-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/project-13-light.svg"><img alt="university · 大学期间的学习文档或复习资料 · ★ 0" src="assets/profile/project-13-light.svg" width="100%"></picture></a>
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/tokens-calendar-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/tokens-calendar-light.svg"><img alt="Token 用量，过去一年共 47,413,256,267 Token，活跃 168 天" src="assets/profile/tokens-calendar-light.svg" width="100%"></picture>
+
 <a id="contact"></a>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/contact-light.svg"><img alt="欢迎交流与合作。" src="assets/profile/contact-light.svg" width="100%"></picture>

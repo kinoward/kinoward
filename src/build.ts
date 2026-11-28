@@ -12,7 +12,7 @@ import { contact } from './sections/contact.ts';
 import { hero } from './sections/hero.ts';
 import { projectRow, projectRows, projectsHead } from './sections/projects.ts';
 import { stats, statsSummary } from './sections/stats.ts';
-import { telemetry, telemetrySummary } from './sections/telemetry.ts';
+import { calendars, calendarSummary, renderCalendar } from './sections/telemetry.ts';
 import { esc } from './svg.ts';
 import { MODES, type Mode } from './theme.ts';
 
@@ -24,10 +24,14 @@ const PUBLISH_LOCK = join(CACHE_DIR, 'profile-publish.lock');
 const REL = 'assets/profile';
 
 async function loadData(stage: string): Promise<ProfileData> {
-  if (process.argv.includes('--offline')) return JSON.parse(await readFile(CACHE, 'utf8'));
+  if (process.argv.includes('--offline')) {
+    const data = JSON.parse(await readFile(CACHE, 'utf8'));
+    if (!data.contributions) throw new Error('当前缓存缺少年度贡献日历。请先联网运行 npm run build 刷新数据。');
+    return data;
+  }
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
   if (!token) throw new Error('Set GITHUB_TOKEN (or GH_TOKEN), or run with --offline after one live build.');
-  const data = await fetchData(token);
+  const data = await fetchData(token, process.env.VIBE_USAGE_API_KEY);
   const snapshot = join(stage, 'data.json');
   await writeFile(snapshot, JSON.stringify(data, null, 2));
   await rename(snapshot, CACHE);
@@ -44,6 +48,7 @@ async function renderProfile(stage: string) {
   await fetchFonts();
   const data = await loadData(stage);
   const rows = projectRows(data);
+  const charts = calendars(data);
 
   const images: Record<string, Renderer> = {
     hero: (m) => hero(m, data),
@@ -52,7 +57,7 @@ async function renderProfile(stage: string) {
     stats: (m) => stats(m, data),
     'projects-head': (m) => projectsHead(m, rows.length),
     ...Object.fromEntries(rows.map((row, i) => [`project-${String(i + 1).padStart(2, '0')}`, (m: Mode) => projectRow(m, row)])),
-    telemetry: (m) => telemetry(m, data),
+    ...Object.fromEntries(charts.map(chart => [`${chart.name}-calendar`, (m: Mode) => renderCalendar(m, chart)])),
     contact: (m) => contact(m, data),
     ...Object.fromEntries(config.contact.links.map((l, i) => [`link-${i + 1}`, (m: Mode) => button(m, l.label, i ? 'ghost' : 'primary', !i)])),
   };
@@ -100,7 +105,7 @@ ${picture('stats', statsSummary(data))}
 ${picture('projects-head', '我做的东西：项目清单')}
 ${projectLinks}
 
-${picture('telemetry', telemetrySummary(data))}
+${charts.map(chart => picture(`${chart.name}-calendar`, calendarSummary(chart))).join('\n\n')}
 
 <a id="contact"></a>
 

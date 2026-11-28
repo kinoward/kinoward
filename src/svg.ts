@@ -1,4 +1,4 @@
-// Small SVG builder: text that registers its glyphs for subsetting, wrapping/truncation by real
+// Small SVG builder: text that registers its glyphs for subsetting, wrapping by real
 // font metrics, and the document wrapper shared by every section.
 import { readFileSync } from 'node:fs';
 import { FontSet, family, measure, type Stack } from './fonts.ts';
@@ -62,14 +62,6 @@ ${body}
 }
 
 export const r = (n: number) => Math.round(n * 100) / 100;
-
-/** Truncates to `max` px, appending an ellipsis when cut. */
-export function truncate(text: string, stack: Stack, size: number, max: number, tracking = 0): string {
-  if (measure(text, stack, size, tracking) <= max) return text;
-  const chars = [...text];
-  while (chars.length && measure(chars.join('') + '…', stack, size, tracking) > max) chars.pop();
-  return chars.join('').trimEnd() + '…';
-}
 
 /** Greedy wrap: CJK breaks anywhere, Latin words stay whole, no line starts with closing punctuation. */
 export function wrap(text: string, stack: Stack, size: number, max: number): string[] {
