@@ -14,6 +14,7 @@ import { projectRow, projectRows, projectsHead } from './sections/projects.ts';
 import { rider } from './sections/rider.ts';
 import { stats } from './sections/stats.ts';
 import { telemetry } from './sections/telemetry.ts';
+import { esc } from './svg.ts';
 import { MODES, type Mode } from './theme.ts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -37,7 +38,7 @@ async function loadData(stage: string): Promise<ProfileData> {
 type Renderer = (mode: Mode) => Promise<string>;
 
 function picture(name: string, alt: string, width = '100%') {
-  return `<picture><source media="(prefers-color-scheme: dark)" srcset="${REL}/${name}-dark.svg"><source media="(prefers-color-scheme: light)" srcset="${REL}/${name}-light.svg"><img alt="${alt}" src="${REL}/${name}-light.svg" width="${width}"></picture>`;
+  return `<picture><source media="(prefers-color-scheme: dark)" srcset="${REL}/${name}-dark.svg"><source media="(prefers-color-scheme: light)" srcset="${REL}/${name}-light.svg"><img alt="${esc(alt)}" src="${REL}/${name}-light.svg" width="${width}"></picture>`;
 }
 
 async function renderProfile(stage: string) {
@@ -74,10 +75,10 @@ async function renderProfile(stage: string) {
   console.log(`total (both themes) ${(total / 1024).toFixed(0)} KB`);
 
   const projectLinks = rows
-    .map((row, i) => `<a href="https://github.com/${config.login}/${row.repo}">${picture(`project-${String(i + 1).padStart(2, '0')}`, `${row.repo}：${row.desc}`)}</a>`)
+    .map((row, i) => `<a href="${esc(`https://github.com/${config.login}/${row.repo}`)}">${picture(`project-${String(i + 1).padStart(2, '0')}`, `${row.repo}：${row.desc}`)}</a>`)
     .join('\n');
   const contactLinks = config.contact.links.length
-    ? `\n<p align="center">${config.contact.links.map((l, i) => `<a href="${l.href}">${picture(`link-${i + 1}`, l.label, '200')}</a>`).join('&nbsp;&nbsp;')}</p>\n`
+    ? `\n<p align="center">${config.contact.links.map((l, i) => `<a href="${esc(l.href)}">${picture(`link-${i + 1}`, l.label, '200')}</a>`).join('&nbsp;&nbsp;')}</p>\n`
     : '';
 
   const readme = `<!-- 本文件由 \`npm run build\` 自动生成。要改内容请编辑 profile.config.ts 或 src/ 下的模板，不要直接改这里。 -->
