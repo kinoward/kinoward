@@ -1,7 +1,8 @@
 // Entry point: fetch data → render every section in both themes → write SVGs and README.md.
 //   GITHUB_TOKEN=… node src/build.ts        live data (token needs only public read access)
 //   node src/build.ts --offline               reuse .cache/data.json from the last live run
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { existsSync, mkdirSync, renameSync, rmdirSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import config from '../profile.config.ts';
 import { fetchFonts } from '../scripts/fetch-fonts.ts';
@@ -17,16 +18,19 @@ import { MODES, type Mode } from './theme.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const OUT = join(ROOT, 'assets', 'profile');
-const CACHE = join(ROOT, '.cache', 'data.json');
+const CACHE_DIR = join(ROOT, '.cache');
+const CACHE = join(CACHE_DIR, 'data.json');
+const PUBLISH_LOCK = join(CACHE_DIR, 'profile-publish.lock');
 const REL = 'assets/profile';
 
-async function loadData(): Promise<ProfileData> {
+async function loadData(stage: string): Promise<ProfileData> {
   if (process.argv.includes('--offline')) return JSON.parse(await readFile(CACHE, 'utf8'));
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
   if (!token) throw new Error('Set GITHUB_TOKEN (or GH_TOKEN), or run with --offline after one live build.');
   const data = await fetchData(token);
-  await mkdir(join(ROOT, '.cache'), { recursive: true });
-  await writeFile(CACHE, JSON.stringify(data, null, 2));
+  const snapshot = join(stage, 'data.json');
+  await writeFile(snapshot, JSON.stringify(data, null, 2));
+  await rename(snapshot, CACHE);
   return data;
 }
 
@@ -36,9 +40,9 @@ function picture(name: string, alt: string, width = '100%') {
   return `<picture><source media="(prefers-color-scheme: dark)" srcset="${REL}/${name}-dark.svg"><source media="(prefers-color-scheme: light)" srcset="${REL}/${name}-light.svg"><img alt="${alt}" src="${REL}/${name}-light.svg" width="${width}"></picture>`;
 }
 
-async function main() {
+async function renderProfile(stage: string) {
   await fetchFonts();
-  const data = await loadData();
+  const data = await loadData(stage);
   const rows = projectRows(data);
 
   const images: Record<string, Renderer> = {
@@ -54,14 +58,15 @@ async function main() {
     ...Object.fromEntries(config.contact.links.map((l, i) => [`link-${i + 1}`, (m: Mode) => button(m, l.label, i ? 'ghost' : 'primary', !i)])),
   };
 
-  await rm(OUT, { recursive: true, force: true });
-  await mkdir(OUT, { recursive: true });
+  const imagesDir = join(stage, 'profile');
+  await mkdir(imagesDir);
   let total = 0;
   for (const [name, render] of Object.entries(images)) {
     for (const mode of MODES) {
-      const file = join(OUT, `${name}-${mode}.svg`);
-      await writeFile(file, await render(mode));
-      const size = (await stat(file)).size;
+      const file = join(imagesDir, `${name}-${mode}.svg`);
+      const svg = await render(mode);
+      await writeFile(file, svg);
+      const size = Buffer.byteLength(svg);
       total += size;
       if (mode === 'dark') console.log(`${name.padEnd(14)} ${(size / 1024).toFixed(0).padStart(4)} KB`);
     }
@@ -101,8 +106,59 @@ ${picture('telemetry', '贡献与语言数据')}
 
 ${picture('contact', config.contact.headline)}
 ${contactLinks}`;
-  await writeFile(join(ROOT, 'README.md'), readme);
-  console.log(`README.md written · ${rows.length} projects · data from ${data.generatedAt}`);
+  await writeFile(join(stage, 'README.md'), readme);
+  return `${rows.length} projects · data from ${data.generatedAt}`;
+}
+
+function publish(stage: string, previous: string) {
+  try {
+    mkdirSync(PUBLISH_LOCK);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'EEXIST') {
+      throw new Error(`Another build is publishing. If it was interrupted, inspect ${PUBLISH_LOCK} and the profile-build-* workspaces before retrying.`);
+    }
+    throw error;
+  }
+
+  const images = join(stage, 'profile');
+  let hadPrevious = false;
+  try {
+    try {
+      renameSync(OUT, previous);
+      hadPrevious = true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
+    let imagesInstalled = false;
+    try {
+      renameSync(images, OUT);
+      imagesInstalled = true;
+      // The old README stays in place until this final, atomic file replacement.
+      renameSync(join(stage, 'README.md'), join(ROOT, 'README.md'));
+    } catch (error) {
+      if (imagesInstalled) renameSync(OUT, images);
+      if (hadPrevious) renameSync(previous, OUT);
+      throw error;
+    }
+  } finally {
+    rmdirSync(PUBLISH_LOCK);
+  }
+}
+
+async function main() {
+  await mkdir(CACHE_DIR, { recursive: true });
+  const stage = await mkdtemp(join(CACHE_DIR, 'profile-build-'));
+  const previous = join(stage, 'previous-profile');
+  let published = false;
+  try {
+    const summary = await renderProfile(stage);
+    publish(stage, previous);
+    published = true;
+    console.log(`README.md written · ${summary}`);
+  } finally {
+    if (published || !existsSync(previous)) await rm(stage, { recursive: true, force: true });
+    else console.error(`The previous profile was preserved at ${previous}.`);
+  }
 }
 
 await main();
