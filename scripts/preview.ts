@@ -17,6 +17,9 @@ const res = await fetch('https://api.github.com/markdown', {
 });
 if (!res.ok) throw new Error(`Markdown API → HTTP ${res.status}: ${await res.text()}`);
 const html = await res.text();
+// GitHub resolves these fragment links on the live page. Match its sanitized IDs in the static preview.
+const linkedHtml = html.replace(/ href="#([^"]+)"/g, (href, id) =>
+  html.includes(` id="user-content-${id}"`) ? ` href="#user-content-${id}"` : href);
 
 const THEMES = {
   dark: { bg: '#0d1117', fg: '#e6edf3', border: '#30363d' },
@@ -26,7 +29,7 @@ const THEMES = {
 await mkdir(join(ROOT, 'preview'), { recursive: true });
 for (const [mode, t] of Object.entries(THEMES)) {
   // <picture> picks by the OS preference; force the theme being previewed instead.
-  const body = html
+  const body = linkedHtml
     .replace(/<themed-picture[^>]*>|<\/themed-picture>/g, '')
     .replace(/<picture>[\s\S]*?<img ([^>]*?)src="([^"]+)-light\.svg"([^>]*)>\s*<\/picture>/g, (_m, a, src, b) => `<img ${a}src="../${src}-${mode}.svg"${b}>`);
   const page = `<!doctype html><html><head><meta charset="utf-8"><title>profile preview · ${mode}</title>
