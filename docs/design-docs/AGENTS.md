@@ -7,5 +7,5 @@
 - [AGENTS.md](AGENTS.md) - 当前索引
 - [decision-template.md](decision-template.md) - 决策文档模板
 - [svg-picture-profile.md](svg-picture-profile.md) - 主页由深浅两版自包含 SVG 组成，README 用 `<picture>` 切换
-- [daily-actions-regeneration.md](daily-actions-regeneration.md) - 每天北京时间 08:00 自动生成并提交回 `main`，因此 `main` 不能开"必须走 PR"的保护
+- [daily-actions-regeneration.md](daily-actions-regeneration.md) - 主页自动更新的触发条件、写入权限与提交行为
 - [docs-only-harness.md](docs-only-harness.md) - 只部署大禹治库的文档体系，没有提交钩子和 `.gitignore` 管理

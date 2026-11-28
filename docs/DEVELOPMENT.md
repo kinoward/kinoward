@@ -8,7 +8,7 @@
 2. `src/sections/*.ts` 把数据填进 SVG 模板，每个区块生成深色、浅色两张图。动画全部写在 SVG 内部的 CSS 里。
 3. `src/fonts.ts` 只把每张图用到的字形嵌进去（Barlow、Noto Sans SC、JetBrains Mono，均为 OFL 开源字体），SVG 当图片显示时不会去加载外部字体。
 4. `src/build.ts` 写出 `assets/profile/*.svg` 和 `README.md`。README 用 `<picture>` 按访客的 GitHub 主题切换深浅两版，用 `<a>` 包住图片做链接。
-5. `.github/workflows/profile.yml` 每天北京时间 08:00 运行，推送配置或模板到 `main` 时也会运行，有变化才提交（[每日自动更新](design-docs/daily-actions-regeneration.md)）。
+5. GitHub Actions 会定时重新生成主页。推送触发条件和自动提交行为见[每日自动更新](design-docs/daily-actions-regeneration.md#决策)。
 
 ## 常用命令
 
