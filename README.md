@@ -26,9 +26,9 @@
 <a href="https://github.com/kinoward/kinoward" title="kinoward · 就是你正在看的这个主页 · ★ 0"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/project-12-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/project-12-light.svg"><img alt="kinoward · 就是你正在看的这个主页 · ★ 0" src="assets/profile/project-12-light.svg" width="100%"></picture></a>
 <a href="https://github.com/kinoward/university" title="university · 大学课程学习笔记与复习资料 · ★ 0"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/project-13-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/project-13-light.svg"><img alt="university · 大学课程学习笔记与复习资料 · ★ 0" src="assets/profile/project-13-light.svg" width="100%"></picture></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/contributions-calendar-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/contributions-calendar-light.svg"><img alt="GitHub 贡献，过去一年共 3,305 次贡献，活跃 164 天" src="assets/profile/contributions-calendar-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/contributions-calendar-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/contributions-calendar-light.svg"><img alt="GitHub 贡献，过去一年共 3,318 次贡献，活跃 166 天" src="assets/profile/contributions-calendar-light.svg" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/tokens-calendar-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/tokens-calendar-light.svg"><img alt="Token 用量，过去一年共 47,413,256,267 Token，活跃 168 天。Vibe Usage · 近 365 天已同步记录 · 含缓存读写。灰格表示同步记录合计为 0，未同步的历史用量不在统计内。" src="assets/profile/tokens-calendar-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/tokens-calendar-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/tokens-calendar-light.svg"><img alt="Token 用量，过去一年共 47,448,871,824 Token，活跃 168 天。Vibe Usage · 近 365 天已同步记录 · 含缓存读写。灰格表示同步记录合计为 0，未同步的历史用量不在统计内。" src="assets/profile/tokens-calendar-light.svg" width="100%"></picture>
 
 <a id="contact"></a>
 
