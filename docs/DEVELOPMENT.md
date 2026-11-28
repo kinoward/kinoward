@@ -27,8 +27,8 @@ npm run shots                                 # 用 Chrome 给两个预览页截
 ## 改内容
 
 - 文案、项目中文说明、技术与兴趣标签、对讲消息、联系按钮都在 `profile.config.ts`。
-- 首屏的“联系我”始终跳转到页脚联系区。`contact.links` 的每个 `{ label, href }` 在页脚生成一个渠道按钮，数组为空时联系区保留文案和动画。
-- 头部按 GitHub 的归档标记统计账号拥有的全部公开仓库，包含 fork。作品区自动列出其中未归档且非 fork 的仓库，按 Stars 降序、同星按仓库名字母顺序排列。`projects` 可覆盖仓库名旁的中文名称和说明。新仓库默认使用 GitHub 描述，点击整行进入仓库。
+- 首屏的“联系我”始终跳转到页脚联系区。`contact.links` 的每个 `{ label, href }` 在页脚生成一个渠道按钮，目前“发邮件”使用侧栏公开邮箱 `atomwangda@gmail.com`；数组为空时联系区保留文案和动画。
+- 头部按 GitHub 的归档标记统计账号拥有的全部公开仓库，显示“未归档”和“归档”数量，并注明包含 fork；“未归档”不代表近期有活动。作品区自动列出其中未归档且非 fork 的仓库，按 Stars 降序、同星按仓库名字母顺序排列。`projects` 可覆盖仓库名旁的中文名称和说明。新仓库默认使用 GitHub 描述，点击整行进入仓库。
 - 页尾“语言”合并自有非 fork 公开仓库中按代码量排名前五的语言与 `tech.languages`；“工具”和“兴趣”取自 `tech.tools`、`tech.interests`。重复的标签只显示一次。
 
 ## GitHub 贡献与 Token 日历
@@ -42,6 +42,8 @@ npm run shots                                 # 用 Chrome 给两个预览页截
 `src/vibe-usage.ts` 按新加坡时间（`Asia/Singapore`）计算每天的用量，分段读取账号已同步的记录。窗口覆盖当天及之前 364 个自然日，当天统计截至本次生成时刻。工作设备上的 Vibe Usage 客户端负责同步，GitHub Actions 每日刷新主页。[Vibe Usage 同步说明](https://vibefriends.com/usage) · [官方客户端请求实现](https://github.com/vibe-cafe/vibe-usage-app/blob/main/VibeUsage/Services/APIClient.swift)
 
 汇总沿用仪表盘的 `computedTotal`，包含输入、输出、推理、缓存读取与缓存写入。旧记录已把缓存写入计入输入，新记录单列两种时长的写入数。构建只保存每日日期和 Token 数。成功读取后，没有记录的日期记为零。请求失败时构建报错。[官方统计口径](https://github.com/vibe-cafe/vibe-usage-app/blob/main/VibeUsage/Models/UsageBucket.swift) · [两种记录格式的官方用例](https://github.com/vibe-cafe/vibe-usage-app/blob/main/Tests/VibeUsageTests/UsageBucketTests.swift)
+
+Token 图底部注明数据来自 Vibe Usage，统计近 365 天已同步记录，包含缓存读写。无记录的日期按零显示，不代表当天未使用；图中不据此推断历史记录的覆盖范围。
 
 ## 角色素材
 
