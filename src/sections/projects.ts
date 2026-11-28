@@ -33,8 +33,8 @@ export async function projectsHead(mode: Mode, data: ProfileData, shown: number)
   const d = new Doc(W, H, '我做的东西：项目清单');
   const meta = `${data.publicRepos} 个公开仓库 · 精选 ${shown} 个 · 按 STARS 排序`;
   const legend = [
-    { label: '运行中 = 近半年有更新', color: p.green },
-    { label: '已入轨 = 已完成', color: p.sub },
+    { label: `运行中 = 近 ${config.activeWithinDays} 天有推送`, color: p.green },
+    { label: `已入轨 = 近 ${config.activeWithinDays} 天无推送`, color: p.sub },
   ];
   let x = W;
   const legendSvg = legend
