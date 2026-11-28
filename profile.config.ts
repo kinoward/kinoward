@@ -31,7 +31,11 @@ const config = {
     { repo: 'human-overdrive', desc: 'Vibe Hacks #06 参赛作品，汽车与摩托 3D 竞速' },
     { repo: 'agent-skills', desc: '面向 Claude Code、Codex 等编程 Agent 的技能合集' },
     { repo: 'beijing-salary-calc', desc: '北京薪资个税计算器，顺带算出企业用工成本' },
+    { repo: 'blog', desc: '个人博客' },
+    { repo: 'Blog-back', desc: '个人知识库，记录与分享学习笔记' },
+    { repo: 'crawlar-kegg-db', desc: 'KEGG 数据库爬虫，供学习使用' },
     { repo: 'kinoward', desc: '就是你正在看的这个主页' },
+    { repo: 'university', desc: '大学课程学习笔记与复习资料' },
   ] satisfies ProjectEntry[],
 
   tech: {
@@ -48,7 +52,7 @@ const config = {
     headline: '欢迎交流与合作。',
     sub: 'Agent 工具、前端工程，或者聊聊摄影。',
     // Each link becomes a clickable button under the contact section. Empty = no buttons.
-    links: [] as LinkEntry[],
+    links: [{ label: '发邮件', href: 'mailto:atomwangda@gmail.com' }] satisfies LinkEntry[],
   },
 };
 
