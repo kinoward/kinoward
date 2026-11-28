@@ -28,7 +28,9 @@ npm run shots                             # 用 Chrome 给两个预览页截全�
 
 ## 角色素材
 
-`assets/kino/` 下的三张图由 Codex（GPT 图像模型）参考《奇诺之旅》2017 版官方图重画后压缩而来，提示词和参考来源见 `assets/kino/generated/prompts.md`。角色版权归原作方。原始的 8 张透明帧和 GIF 体积较大，没有提交；重新生成精灵图需要它们：
+奇诺与赫尔墨斯的形象由 Codex（GPT 图像模型）参考《奇诺之旅》2017 版官方图重画，角色版权归原作方。[制作记录](../assets/kino/generated/prompts.md)收录了提示词和参考来源。
+
+关键帧、8 张透明动画帧和[分帧总览](../assets/kino/generated/contact-sheet.png)随仓库保存。安装 Pillow 后，在仓库根目录运行以下命令，即可用这些帧重新生成主页使用的 `sprite-hero.png`、`sprite-mini.png` 和 `still.png`。
 
 ```bash
 python3 scripts/make-sprites.py           # 需要 Pillow；读取 assets/kino/generated/frames/
