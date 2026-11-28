@@ -11,16 +11,25 @@ const W = 1000;
 const H = 112;
 const fmt = (n: number) => n.toLocaleString('en-US');
 
-export async function stats(mode: Mode, data: ProfileData): Promise<string> {
-  const p = PALETTES[mode];
-  const d = new Doc(W, H, `${config.name} 的 GitHub 数据`);
-  const cells = [
+function statCells(data: ProfileData) {
+  return [
     { value: fmt(data.stars), prefix: '', suffix: ' ★', label: 'STARS' },
     { value: fmt(data.followers), prefix: '', suffix: '', label: '关注者' },
     { value: fmt(data.publicRepos), prefix: '', suffix: '', label: '公开仓库' },
     { value: fmt(daysSince(data.createdAt, data.generatedAt)), prefix: 'T+ ', suffix: ' 天', label: '加入 GITHUB 至今' },
     { value: fmt(data.calendar.total), prefix: '', suffix: '', label: '近一年贡献' },
   ];
+}
+
+export function statsSummary(data: ProfileData): string {
+  const values = statCells(data).map((c) => `${c.label} ${c.value}${c.suffix}`);
+  return `${config.name} 的 GitHub 数据。${values.join('，')}。`;
+}
+
+export async function stats(mode: Mode, data: ProfileData): Promise<string> {
+  const p = PALETTES[mode];
+  const d = new Doc(W, H, statsSummary(data));
+  const cells = statCells(data);
   const cw = W / cells.length;
   const y = 58;
   const size = 34;
