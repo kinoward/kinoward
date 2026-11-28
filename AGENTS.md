@@ -58,6 +58,8 @@
 
 > 触发：改文案、项目清单、模板、动画或自动更新
 - 读取 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+- 改视觉或文案前读 [docs/product-specs/design-direction.md](docs/product-specs/design-direction.md)；改 README 结构或 SVG 前读 [docs/references/research/2026-11-28-v1/AGENTS.md](docs/references/research/2026-11-28-v1/AGENTS.md)
+- 遇到问题先查 [docs/troubleshooting/AGENTS.md](docs/troubleshooting/AGENTS.md)
 - `README.md` 与 `assets/profile/` 由 `npm run build` 生成；改配置或模板后重新生成，不要手改
 - 推送到 `main` 后 `.github/workflows/profile.yml` 会重新生成并提交
 
