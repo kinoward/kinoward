@@ -9,10 +9,6 @@
 
 </div>
 
-<a id="profile"></a>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/rider-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/rider-light.svg"><img alt="人物设定：奇诺与赫尔墨斯" src="assets/profile/rider-light.svg" width="100%"></picture>
-
 <a id="projects"></a>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/projects-head-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/projects-head-light.svg"><img alt="我做的东西：项目清单" src="assets/profile/projects-head-light.svg" width="100%"></picture>

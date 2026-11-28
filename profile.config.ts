@@ -22,15 +22,6 @@ const config = {
   city: '杭州',
   coords: 'N30°15′ E120°10′',
 
-  rider: {
-    designation: 'KINO',
-    role: '前端开发者 · Agent 工具作者',
-    vehicle: '赫尔墨斯 · 会说话的摩托',
-    payload: '相机 · 笔记本电脑 · 咖啡',
-    headings: ['京都', '大理', '冰岛', '新疆', '？'],
-    credit: '参考 2017 版动画 · Codex 重绘',
-  },
-
   // Shown in this order after sorting by stars (desc). Repos missing from GitHub are skipped.
   projects: [
     { repo: 'dayu-harness-skill', zh: '大禹治库', desc: '把一次性的 AI 协作提示，沉淀成仓库里长期运行的治理规则', category: 'Agent 工具' },
