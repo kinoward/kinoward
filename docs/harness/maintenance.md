@@ -1,6 +1,6 @@
 # 文档维护规范
 
-> 触发时机：新增、修改、删除文档或约束时读取。本文件已按本项目实际部署的能力裁剪（见 [ADR-0003](../design-docs/ADR-0003-docs-only-harness.md)），不依赖大禹治库 Skill 也能独立维护。
+> 触发时机：新增、修改、删除文档或约束时读取。本文件已按本项目实际部署的能力裁剪（见 [文档体系部署范围](../design-docs/docs-only-harness.md)），不依赖大禹治库 Skill 也能独立维护。
 
 ## AGENTS.md 层级
 
@@ -41,13 +41,13 @@ docs/子目录/AGENTS.md   → 子目录索引：一句职责说明 + 文件列�
 | 生成器用法、命令、已知限制、角色素材来源 | `docs/DEVELOPMENT.md` |
 | 视觉与文案方向、暂不做的事 | `docs/product-specs/design-direction.md` |
 | 当前阶段和下一步 | `docs/product-specs/project-status.md` |
-| 某个决策的理由和代价 | 对应 ADR |
+| 某个决策的理由和代价 | `docs/design-docs/` 下对应的决策文档 |
 | 平台规则、实测数据 | `docs/references/research/` |
 | 具体故障的现象和修复 | `docs/troubleshooting/` |
 
 ## 新增、修改、删除文档
 
-1. 确定归属目录（见上表），文件名用英文小写加连字符；`product-specs/` 和 `archive/product-specs/` 可用中文名；版本化目录用 `YYYY-MM-DD-vN`。
+1. 确定归属目录（见上表），文件名用英文小写加连字符；`product-specs/` 和 `archive/product-specs/` 可用中文名；版本化目录用 `YYYY-MM-DD-vN`。文件名和标题都不加 `ADR-0001` 这类编号前缀，直接用描述内容的名字。
 2. 新增或修改内容前，先确认没有其他文档已经写过同一件事；有就改那一处，或改成链接引用。
 3. 更新所在目录的 `AGENTS.md`；新建子目录时同时创建它的 `AGENTS.md`，并在父级索引加入口。
 4. 删除文档前，先列出引用它的文件，经用户确认后删除并修掉所有链接。
