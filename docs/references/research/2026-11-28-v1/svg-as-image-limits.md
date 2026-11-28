@@ -13,7 +13,7 @@
 - base64 嵌入的 `@font-face`。
 - data URI 嵌入的 PNG 和动图 GIF。
 - 雪碧图配合 `steps()` 做逐帧动画（主角骑行就是这样做的）。
-- `foreignObject`，但只有 Chrome 支持。
+- `foreignObject` 在本次 Chrome 图片模式测试中可以渲染。
 
 **不能用：**
 - 外部字体和外部图片，图片模式下不会加载。
