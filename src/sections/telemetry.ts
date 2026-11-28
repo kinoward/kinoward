@@ -12,6 +12,14 @@ const W = 1000;
 const H = 560;
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
+function contributionStats(days: ProfileData['calendar']['days']) {
+  const active = days.filter((day) => day.count > 0).length;
+  const byWeekday = Array<number>(7).fill(0);
+  for (const day of days) byWeekday[new Date(`${day.date}T00:00:00Z`).getUTCDay()] += day.count;
+  const busiest = active ? WEEKDAYS[byWeekday.indexOf(Math.max(...byWeekday))] : '暂无';
+  return { active, busiest };
+}
+
 export async function telemetry(mode: Mode, data: ProfileData): Promise<string> {
   const p = PALETTES[mode];
   const d = new Doc(W, H, `${config.name} 的贡献与语言数据`);
@@ -30,10 +38,7 @@ export async function telemetry(mode: Mode, data: ProfileData): Promise<string> 
     .join('');
   const calW = Math.ceil((days.length + offset) / 7) * pitch;
 
-  const active = days.filter((x) => x.count > 0).length;
-  const byWeekday = Array(7).fill(0);
-  for (const day of days) byWeekday[new Date(`${day.date}T00:00:00Z`).getUTCDay()] += day.count;
-  const busiest = WEEKDAYS[byWeekday.indexOf(Math.max(...byWeekday))];
+  const { active, busiest } = contributionStats(days);
 
   const sy = 252;
   const kpis = `
@@ -43,7 +48,7 @@ ${odometer(d, String(active), { x: 200, y: sy, size: 30, stack: 'num', fill: p.i
 ${d.text(' 天', { x: r(200 + measure(String(active), 'num', 30)), y: sy, size: 15, stack: 'body', fill: p.sub })}
 ${d.text('有贡献的天数', { x: 200, y: sy + 24, size: 11, stack: 'caps', fill: p.sub, tracking: 2 })}
 ${d.text(busiest, { x: 400, y: sy, size: 28, stack: 'zhMed', fill: p.ink })}
-${d.text('最常写代码', { x: 400, y: sy + 24, size: 11, stack: 'caps', fill: p.sub, tracking: 2 })}`;
+${d.text('贡献最多的星期', { x: 400, y: sy + 24, size: 11, stack: 'caps', fill: p.sub, tracking: 2 })}`;
 
   const langs = data.languages
     .map((l, i) => {
