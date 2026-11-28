@@ -2,13 +2,9 @@
 const TZ = 'Asia/Shanghai';
 
 const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
-const mdhm = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 
 /** 2026-11-28 */
 export const shanghaiDate = (iso: string) => ymd.format(new Date(iso));
-
-/** 11-28 08:12 */
-export const shanghaiStamp = (iso: string) => mdhm.format(new Date(iso)).replace(', ', ' ').replace(/\//g, '-');
 
 /** Whole calendar days between two instants, counted in Shanghai dates. */
 export function daysSince(fromIso: string, toIso: string): number {

@@ -19,7 +19,7 @@ export async function contact(mode: Mode, data: ProfileData): Promise<string> {
   const d = new Doc(W, H, `${config.contact.headline}${config.contact.sub}`);
 
   // Road: the last 240 days of the calendar as a 4-row strip, repeated so it can scroll seamlessly.
-  const strip = data.calendar.days.slice(-240);
+  const strip = data.contributions.days.slice(-240);
   const cols = Math.ceil(strip.length / 4);
   const pitch = 10;
   const copyW = cols * pitch;
