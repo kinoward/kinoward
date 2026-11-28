@@ -1,0 +1,20 @@
+{
+  "name": "kinoward-profile",
+  "private": true,
+  "type": "module",
+  "description": "Generator for the kinoward GitHub profile README: fetches GitHub data and renders animated dark/light SVGs.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "fonts": "node scripts/fetch-fonts.ts",
+    "build": "node src/build.ts",
+    "build:offline": "node src/build.ts --offline",
+    "preview": "node scripts/preview.ts",
+    "shots": "node scripts/shots.ts"
+  },
+  "dependencies": {
+    "fontkit": "^3.0.0",
+    "subset-font": "^2.9.0"
+  }
+}

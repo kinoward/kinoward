@@ -1,0 +1,6 @@
+node_modules/
+.cache/
+preview/
+# Codex 生成的原始素材体积大（8 张透明帧约 10 MB），只保留提示词记录；主页实际用的是 assets/kino/ 下压缩后的精灵图
+assets/kino/generated/*
+!assets/kino/generated/prompts.md
