@@ -19,7 +19,7 @@
   - 手动触发（`workflow_dispatch`）。
   - 推送到 `main` 且改到配置、源码、素材、依赖或 workflow 本身。
 - 权限只开 `contents: write`，用 `concurrency` 保证同一时间只有一个运行。
-- 数据用默认的 `GITHUB_TOKEN` 拉取，不需要 PAT。贡献日历包含公开主页上显示的私有贡献数（见 [GitHub 数据来源](../references/research/2026-11-28-v1/github-data-sources.md)）。
+- 数据用默认的 `GITHUB_TOKEN` 拉取，不需要 PAT（口径见 [GitHub 数据来源](../references/research/2026-11-28-v1/github-data-sources.md)）。
 - 只有 `assets/profile/` 或 `README.md` 有变化时，才以 `github-actions[bot]` 身份提交并推送。
 
 ## 影响
@@ -27,7 +27,7 @@
 - `main` 每天大约多一条 `chore(profile): refresh generated profile` 机器人提交。"T+ 天数"每天都变，所以几乎每天都会提交。
 - `main` 不能开"必须通过 PR 合并"的保护，否则推送会失败（见 [排障条目](../troubleshooting/ci-cd/actions-push-rejected-by-branch-protection.md)）。用户已删除 `main` 的全部分支保护。
 - 用 `GITHUB_TOKEN` 推送的提交不会再触发 workflow，不会循环运行。
-- 公开仓库 60 天没有活动时，GitHub 会停用定时任务。每天的机器人提交可以维持活动；如果在 Actions 页面看到停用提示，手动重新启用即可。
+- 每天的机器人提交同时让仓库保持活动，避免 GitHub 因 60 天无活动停用定时任务（见 [DEVELOPMENT.md 已知限制](../DEVELOPMENT.md#已知限制)）。
 
 ## 考虑的替代方案
 

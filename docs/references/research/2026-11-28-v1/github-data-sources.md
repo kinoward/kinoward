@@ -12,7 +12,6 @@
 - **公开仓库数**：包含 fork，和主页上显示的一致。
 - **关注者**：REST 和 GraphQL 都返回 20，GitHub 侧边栏却显示 21（2026-11-28）。差异出在 GitHub 那边，没有解决。
 - **最近动态**：用 REST `/users/{login}/events/public`。payload 有几个坑，见 [排障条目](../../../troubleshooting/github-api/events-api-payload-gaps.md)。
-- **参考做法**：`songquanpeng/songquanpeng` 也是用定时 Actions 生成后提交回仓库，统计卡每天更新，项目表每周更新。
 
 ## 适用条件
 

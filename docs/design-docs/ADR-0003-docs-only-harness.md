@@ -16,7 +16,7 @@
 ## 决策
 
 - 按 `scaffold.sh --dry-run` 给出的清单，原样复制 `core`、`ai.execution`、`ai.memory`、`knowledge.*`、`project.context` 的模板。这些模板没有 `__DAYU_*` 占位符，复制结果和脚本渲染结果一致。不运行 `scaffold.sh --apply`。
-- 入口文档按实际启用的能力裁剪：根 `AGENTS.md`、`docs/harness/guides/AGENTS.md`、`ai-execution.md`。`maintenance.md` 保持通用，不改。
+- 入口文档按实际启用的能力裁剪：根 `AGENTS.md`、各级 `AGENTS.md`、`maintenance.md`、`ai-execution.md`、`ai-memory.md` 都删掉了未部署能力（commitlint、PR、Issue、发布、初始化问答）的内容（2026-11-28 第二次裁剪）。
 - 版本基线：
   - 用 `ensure-environment.sh --apply` 补上 `VERSION` 和 `CHANGELOG.md`。
   - 手动给 `package.json` 和 `package-lock.json` 根部加上 `version: 0.1.0`。文档能力不需要 Node 工具链，所以脚本不会写这一项。
@@ -27,7 +27,8 @@
 - 提交信息靠约定使用 Conventional Commits，没有机械校验。
 - 检查脚本需要手动运行，没有接入 hooks 或 CI。
 - 因为没有运行 `scaffold.sh --apply`，也就没有它的 capability-smoke 结果。
-- **以后不要直接重跑 `scaffold.sh --apply`。** 它会装上 commitlint 和 husky，并改写 `.gitignore`。升级模板时，用 `docs/harness/sensors/scripts/diff-helper.sh merge-plan <现有文件> <新模板>` 逐个文件对比。
+- **以后不要直接重跑 `scaffold.sh --apply`。** 它会装上 commitlint 和 husky，并改写 `.gitignore`。
+- harness 文档已和上游模板不同，升级时不能整份覆盖：用 `docs/harness/sensors/scripts/diff-helper.sh merge-plan <现有文件> <新模板>` 逐个对比，只合并与已部署能力有关的改动。
 - 改版本号时，四处要一起改：`package.json`、`package-lock.json`、`VERSION`、`CHANGELOG.md`。
 
 ## 考虑的替代方案
