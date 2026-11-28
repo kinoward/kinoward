@@ -5,7 +5,7 @@
 
 <a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/btn-projects-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/btn-projects-light.svg"><img alt="查看作品" src="assets/profile/btn-projects-light.svg" width="200"></picture></a>&nbsp;&nbsp;<a href="#contact"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/btn-contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/btn-contact-light.svg"><img alt="联系我" src="assets/profile/btn-contact-light.svg" width="200"></picture></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/stats-light.svg"><img alt="KINO WARD 的 GitHub 数据。STARS 45 ★，关注者 20，公开仓库 17，加入 GITHUB 至今 3,293 天，近一年贡献 3,303。" src="assets/profile/stats-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/stats-light.svg"><img alt="KINO WARD 加入 GitHub 3,294 天，公开仓库（活跃） 17，公开仓库（归档） 0，获得 Stars 45，关注者 20。" src="assets/profile/stats-light.svg" width="100%"></picture>
 
 </div>
 
