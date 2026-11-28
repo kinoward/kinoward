@@ -36,6 +36,13 @@ npm run shots                             # 用 Chrome 给两个预览页截全�
 python3 scripts/make-sprites.py           # 需要 Pillow；读取 assets/kino/generated/frames/
 ```
 
+骑行 GIF 每轮 2.4 秒，完整版为 896 × 352 像素，480 × 189 像素的预览版各小于 300 KB。
+
+| 场景 | 完整版 | 预览版 |
+| --- | --- | --- |
+| 深色 | [kino-dark.gif](../assets/kino/generated/kino-dark.gif) | [preview-dark.gif](../assets/kino/generated/preview-dark.gif) |
+| 浅色 | [kino-light.gif](../assets/kino/generated/kino-light.gif) | [preview-light.gif](../assets/kino/generated/preview-light.gif) |
+
 ## 已知限制
 
 - 图片里的内容不能点击，也不知道当前时间，所以没有实时时钟；“T+ 天数”和数据每天更新一次。
