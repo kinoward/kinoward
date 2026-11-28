@@ -11,7 +11,6 @@ import { button } from './sections/buttons.ts';
 import { contact } from './sections/contact.ts';
 import { hero } from './sections/hero.ts';
 import { projectRow, projectRows, projectsHead } from './sections/projects.ts';
-import { rider } from './sections/rider.ts';
 import { stats, statsSummary } from './sections/stats.ts';
 import { telemetry, telemetrySummary } from './sections/telemetry.ts';
 import { esc } from './svg.ts';
@@ -51,7 +50,6 @@ async function renderProfile(stage: string) {
     'btn-projects': (m) => button(m, '查看作品', 'primary', true),
     'btn-contact': (m) => button(m, '联系我', 'ghost', false),
     stats: (m) => stats(m, data),
-    rider: (m) => rider(m),
     'projects-head': (m) => projectsHead(m, data, rows.length),
     ...Object.fromEntries(rows.map((row, i) => [`project-${String(i + 1).padStart(2, '0')}`, (m: Mode) => projectRow(m, row, i)])),
     telemetry: (m) => telemetry(m, data),
@@ -91,10 +89,6 @@ ${picture('hero', `${config.name} — ${config.role}`)}
 ${picture('stats', statsSummary(data))}
 
 </div>
-
-<a id="profile"></a>
-
-${picture('rider', '人物设定：奇诺与赫尔墨斯')}
 
 <a id="projects"></a>
 
