@@ -4,8 +4,7 @@
 export interface ProjectEntry {
   repo: string; // repository name under `login`
   zh?: string; // optional Chinese name shown after the repo name
-  desc: string; // one-line description (truncated to fit)
-  category: string;
+  desc: string;
 }
 
 export interface LinkEntry {
@@ -22,19 +21,18 @@ const config = {
   city: '杭州',
   coords: 'N30°15′ E120°10′',
 
-  // Shown in this order after sorting by stars (desc). Repos missing from GitHub are skipped.
+  // Optional Chinese copy for the automatically discovered, owned non-fork repositories.
   projects: [
-    { repo: 'dayu-harness-skill', zh: '大禹治库', desc: '把一次性的 AI 协作提示，沉淀成仓库里长期运行的治理规则', category: 'Agent 工具' },
-    { repo: 'midJourney-prompt-helper', desc: 'MidJourney 提示词组合助手', category: 'Web 工具' },
-    { repo: 'dsh-plugin-subhub', desc: '为 DeepSeek Harness 接入 ChatGPT、Grok、Copilot 订阅账户', category: 'Agent 插件' },
-    { repo: 'macos-speech-fieldnotes', desc: 'macOS 端侧普通话识别：时间戳转写、视频字幕、实时中译英', category: '桌面工具' },
-    { repo: 'offline-watermark', desc: '在浏览器里离线给 PDF / JPEG 加水印，文件不上传', category: 'Web 工具' },
-    { repo: 'human-overdrive', desc: 'Vibe Hacks #06 参赛作品，汽车与摩托 3D 竞速', category: '游戏' },
-    { repo: 'agent-skills', desc: '面向 Claude Code、Codex 等编程 Agent 的技能合集', category: 'Agent 工具' },
-    { repo: 'beijing-salary-calc', desc: '北京薪资个税计算器，顺带算出企业用工成本', category: 'Web 工具' },
-    { repo: 'kinoward', desc: '就是你正在看的这个主页', category: '主页' },
+    { repo: 'dayu-harness-skill', zh: '大禹治库', desc: '把一次性的 AI 协作提示，沉淀成仓库里长期运行的治理规则' },
+    { repo: 'midJourney-prompt-helper', desc: 'MidJourney 提示词组合助手' },
+    { repo: 'dsh-plugin-subhub', desc: '为 DeepSeek Harness 接入 ChatGPT、Grok、Copilot 订阅账户' },
+    { repo: 'macos-speech-fieldnotes', desc: 'macOS 端侧普通话识别：时间戳转写、视频字幕、实时中译英' },
+    { repo: 'offline-watermark', desc: '在浏览器里离线给 PDF / JPEG 加水印，文件不上传' },
+    { repo: 'human-overdrive', desc: 'Vibe Hacks #06 参赛作品，汽车与摩托 3D 竞速' },
+    { repo: 'agent-skills', desc: '面向 Claude Code、Codex 等编程 Agent 的技能合集' },
+    { repo: 'beijing-salary-calc', desc: '北京薪资个税计算器，顺带算出企业用工成本' },
+    { repo: 'kinoward', desc: '就是你正在看的这个主页' },
   ] satisfies ProjectEntry[],
-  activeWithinDays: 183, // pushed within this many days → 运行中, otherwise 已入轨
 
   tech: ['React', 'TypeScript', 'Node.js', 'Python', 'Swift', 'Shell', 'WXT', 'Vite', 'Tailwind', 'Vercel', 'Claude Code', 'DeepSeek', '摄影', '旅行'],
   comms: ['下一站去哪儿？', '这一站拍够了吗？', '油还够跑 300 公里', '今天提交了吗？', '前面有家咖啡馆'],

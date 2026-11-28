@@ -12,7 +12,7 @@
 - [AGENTS.md](AGENTS.md) - 当前索引
 - [CLAUDE.md](CLAUDE.md) - 只含 `@AGENTS.md`
 - [docs/AGENTS.md](docs/AGENTS.md) - 文档：开发说明、治理规则、设计决策、排障、调研、项目状态
-- `profile.config.ts` - 主页文案、项目清单、技术栈等手写内容
+- `profile.config.ts` - 主页文案、仓库中文说明和技术栈标签
 - `src/` - 生成器源码（数据拉取、各区块 SVG、字体子集、README 输出）
 - `scripts/` - 字体下载、精灵图、预览与截图脚本
 - `assets/` - 角色素材（`kino/`）与生成的主页图片（`profile/`）
