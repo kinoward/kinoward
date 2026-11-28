@@ -33,3 +33,6 @@
 <a id="contact"></a>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/contact-light.svg"><img alt="欢迎交流与合作。" src="assets/profile/contact-light.svg" width="100%"></picture>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/tags-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/tags-light.svg"><img alt="语言 · TypeScript、Shell、JavaScript、Python、CSS、Swift、Markdown。工具 · React、Vue.js、Node.js、Vite、WXT、Tailwind、Sass、ECharts、Three.js、WebAssembly、FFmpeg、Git、GitHub Actions、npm、Vercel、Claude Code、DeepSeek。兴趣 · 摄影、旅行" src="assets/profile/tags-light.svg" width="100%"></picture>
