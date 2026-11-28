@@ -5,7 +5,7 @@
 
 <a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/btn-projects-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/btn-projects-light.svg"><img alt="查看作品" src="assets/profile/btn-projects-light.svg" width="200"></picture></a>&nbsp;&nbsp;<a href="#contact"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/btn-contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/btn-contact-light.svg"><img alt="联系我" src="assets/profile/btn-contact-light.svg" width="200"></picture></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/stats-light.svg"><img alt="GitHub 数据" src="assets/profile/stats-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/stats-light.svg"><img alt="KINO WARD 的 GitHub 数据。STARS 45 ★，关注者 20，公开仓库 17，加入 GITHUB 至今 3,293 天，近一年贡献 3,284。" src="assets/profile/stats-light.svg" width="100%"></picture>
 
 </div>
 
@@ -26,7 +26,7 @@
 <a href="https://github.com/kinoward/beijing-salary-calc"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/project-08-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/project-08-light.svg"><img alt="beijing-salary-calc：北京薪资个税计算器，顺带算出企业用工成本" src="assets/profile/project-08-light.svg" width="100%"></picture></a>
 <a href="https://github.com/kinoward/kinoward"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/project-09-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/project-09-light.svg"><img alt="kinoward：就是你正在看的这个主页" src="assets/profile/project-09-light.svg" width="100%"></picture></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/telemetry-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/telemetry-light.svg"><img alt="贡献与语言数据" src="assets/profile/telemetry-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/telemetry-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/telemetry-light.svg"><img alt="近一年贡献 3284 次，分布在 164 天。贡献最多的星期：周四。主要语言占比：TypeScript 37.4%、Shell 30.5%、JavaScript 16.9%、Python 7.8%、CSS 4.9%。近期动态：[11-26 22:02] 合并 PR agent-skills#1；[11-27 03:39] 推送 agent-skills · docs: list session-cleanup in README and changelog；[11-27 04:00] 推送 agent-skills · docs: redesign README, add zh-CN docs, and release 1.2.0；[11-27 04:02] 发布 agent-skills v1.2.0；[11-27 04:03] 发布 agent-skills v1.1.0。技术栈：React、TypeScript、Node.js、Python、Swift、Shell、WXT、Vite、Tailwind、Vercel、Claude Code、DeepSeek、摄影、旅行。" src="assets/profile/telemetry-light.svg" width="100%"></picture>
 
 <a id="contact"></a>
 
