@@ -12,15 +12,12 @@
 
 ## 决策
 
-`.github/workflows/profile.yml`：
-
-- 触发条件：
-  - 每天 `0 0 * * *`，即北京时间 08:00。
-  - 手动触发（`workflow_dispatch`）。
-  - 推送到 `main` 且改到配置、源码、素材、依赖或 workflow 本身。
-- 权限只开 `contents: write`，用 `concurrency` 保证同一时间只有一个运行。
+- 每天北京时间 08:00 自动更新 `main`。手动触发（`workflow_dispatch`）时更新选定的分支，选择标签会跳过生成。
+- 推送到 `main` 时，仅[工作流](../../.github/workflows/profile.yml)的 `on.push.paths` 所列路径会触发更新。只改 `docs/` 或 `README.md` 不触发。
+- 权限只开 `contents: write`，用 `concurrency` 保证同一分支最多有一次更新正在运行。
 - 数据用默认的 `GITHUB_TOKEN` 拉取，不需要 PAT（口径见 [GitHub 数据来源](../references/research/2026-11-28-v1/github-data-sources.md)）。
 - 只有 `assets/profile/` 或 `README.md` 有变化时，才以 `github-actions[bot]` 身份提交并推送。
+- 如果生成期间远端分支有新提交，工作流会从最新提交重装依赖、重新生成，再正常推送。生成和推送最多尝试三次，仍有冲突则本次运行失败。
 
 ## 影响
 

@@ -19,44 +19,66 @@ permissions:
   contents: write
 
 concurrency:
-  group: profile
+  group: profile-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
+    if: github.ref_type == 'branch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
 
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
-      - name: Cache fonts
-        uses: actions/cache@v6
+      - name: Restore fonts
+        id: fonts
+        uses: actions/cache/restore@v6
         with:
           path: .cache/fonts
           key: fonts-${{ hashFiles('scripts/fetch-fonts.ts') }}
 
-      - run: npm ci
-
-      # The default token is enough: the contribution calendar (including the private-contribution
-      # count shown on the public profile) and repository data are all public.
-      - name: Generate SVGs and README
-        run: npm run build
+      - name: Generate and publish from the latest branch revision
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # Commits made with GITHUB_TOKEN do not trigger another run, so this cannot loop.
-      - name: Commit when something changed
         run: |
-          git add -A assets/profile README.md
-          if git diff --cached --quiet; then
-            echo "No changes."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore(profile): refresh generated profile"
-          git push
+          cached_fonts=$(git rev-parse HEAD:scripts/fetch-fonts.ts)
+          git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          for attempt in 1 2 3; do
+            base=$(git rev-parse FETCH_HEAD)
+            git checkout --detach --force "$base"
+            font_source=$(git rev-parse HEAD:scripts/fetch-fonts.ts)
+            if [[ "$font_source" != "$cached_fonts" ]]; then
+              rm -rf .cache/fonts
+              cached_fonts=$font_source
+            fi
+            npm ci
+            npm run build
+            git add -A -- assets/profile README.md
+            if git diff --cached --quiet; then
+              status_if_current=0
+            else
+              git commit -m "chore(profile): refresh generated profile"
+              if git push origin "HEAD:$GITHUB_REF"; then exit 0; fi
+              status_if_current=1
+            fi
+            git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+            if [[ $(git rev-parse FETCH_HEAD) == "$base" ]]; then exit "$status_if_current"; fi
+            echo "The branch moved during build $attempt."
+          done
+          echo "The branch moved during all three builds." >&2
+          exit 1
+
+      - name: Save fonts used by the published revision
+        if: steps.fonts.outputs.cache-matched-key != format('fonts-{0}', hashFiles('scripts/fetch-fonts.ts'))
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/fonts
+          key: fonts-${{ hashFiles('scripts/fetch-fonts.ts') }}
