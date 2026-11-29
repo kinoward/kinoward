@@ -28,7 +28,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/contributions-calendar-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/contributions-calendar-light.svg"><img alt="GitHub 贡献，过去一年共 3,318 次贡献，活跃 166 天" src="assets/profile/contributions-calendar-light.svg" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/tokens-calendar-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/tokens-calendar-light.svg"><img alt="Token 用量，过去一年共 52,414,220,341 Token，活跃 205 天。Vibe Usage · 近 365 天已同步记录 · 含缓存读写。灰格表示同步记录合计为 0，未同步的历史用量不在统计内。" src="assets/profile/tokens-calendar-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/tokens-calendar-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/tokens-calendar-light.svg"><img alt="Token 用量，过去一年共 52,422,732,999 Token，活跃 205 天。Vibe Usage · 近 365 天已同步记录 · 含缓存读写。灰格表示同步记录合计为 0，未同步的历史用量不在统计内。" src="assets/profile/tokens-calendar-light.svg" width="100%"></picture>
 
 <a id="contact"></a>
 
