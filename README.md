@@ -5,7 +5,7 @@
 
 <a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/btn-projects-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/btn-projects-light.svg"><img alt="查看作品" src="assets/profile/btn-projects-light.svg" width="200"></picture></a>&nbsp;&nbsp;<a href="#contact"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/btn-contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/btn-contact-light.svg"><img alt="联系我" src="assets/profile/btn-contact-light.svg" width="200"></picture></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/stats-light.svg"><img alt="KINO WARD 加入 GitHub 3,303 天，公开仓库（未归档） 18，公开仓库（已归档） 0，获得 Stars 46，关注者 21。公开仓库含 Fork，按归档状态分类；Stars 仅统计非 Fork 公开仓库。" src="assets/profile/stats-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/stats-light.svg"><img alt="KINO WARD 加入 GitHub 3,304 天，公开仓库（未归档） 18，公开仓库（已归档） 0，获得 Stars 46，关注者 21。公开仓库含 Fork，按归档状态分类；Stars 仅统计非 Fork 公开仓库。" src="assets/profile/stats-light.svg" width="100%"></picture>
 
 </div>
 
@@ -27,9 +27,9 @@
 <a href="https://github.com/kinoward/kinoward" title="kinoward · 就是你正在看的这个主页 · ★ 0"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/project-13-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/project-13-light.svg"><img alt="kinoward · 就是你正在看的这个主页 · ★ 0" src="assets/profile/project-13-light.svg" width="100%"></picture></a>
 <a href="https://github.com/kinoward/university" title="university · 大学课程学习笔记与复习资料 · ★ 0"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/project-14-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/project-14-light.svg"><img alt="university · 大学课程学习笔记与复习资料 · ★ 0" src="assets/profile/project-14-light.svg" width="100%"></picture></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/contributions-calendar-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/contributions-calendar-light.svg"><img alt="GitHub 贡献，过去一年共 3,721 次贡献，活跃 175 天" src="assets/profile/contributions-calendar-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/contributions-calendar-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/contributions-calendar-light.svg"><img alt="GitHub 贡献，过去一年共 3,733 次贡献，活跃 176 天" src="assets/profile/contributions-calendar-light.svg" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/tokens-calendar-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/tokens-calendar-light.svg"><img alt="Token 用量，过去一年共 56,613,475,103 Token，活跃 216 天。Vibe Usage · 近 365 天已同步记录 · 含缓存读写。灰格表示同步记录合计为 0，未同步的历史用量不在统计内。" src="assets/profile/tokens-calendar-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/tokens-calendar-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/tokens-calendar-light.svg"><img alt="Token 用量，过去一年共 56,993,854,976 Token，活跃 217 天。Vibe Usage · 近 365 天已同步记录 · 含缓存读写。灰格表示同步记录合计为 0，未同步的历史用量不在统计内。" src="assets/profile/tokens-calendar-light.svg" width="100%"></picture>
 
 <a id="contact"></a>
 
