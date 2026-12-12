@@ -1,4 +1,4 @@
-import { yearWindow } from './year-window.ts';
+import { yearWindow, type Day } from './year-window.ts';
 
 const TIME_ZONE = 'Asia/Singapore';
 const DAY_MS = 86_400_000;
@@ -20,10 +20,17 @@ async function fetchBuckets(apiKey: string, from: number, to: number) {
   return data.buckets;
 }
 
+export interface TokenUsage {
+  days: Day[];
+  total: number;
+  topModels: { name: string; tokens: number }[];
+}
+
 /** Vibe Usage dashboard totals, oldest day first, including the current partial local day. */
-export async function fetchTokenUsage(apiKey: string, asOf: string): Promise<{ date: string; tokens: number }[]> {
+export async function fetchTokenUsage(apiKey: string, asOf: string): Promise<TokenUsage> {
   const { start, end, dates } = yearWindow(asOf);
-  const days = dates.map(date => ({ date, tokens: 0 }));
+  const days = dates.map(date => ({ date, count: 0 }));
+  const models = new Map<string, number>();
 
   for (let from = start; from <= end; from += CHUNK_MS) {
     // Vibe Usage includes both endpoints, with millisecond precision.
@@ -42,9 +49,16 @@ export async function fetchTokenUsage(apiKey: string, asOf: string): Promise<{ d
         throw new Error('Vibe Usage API 返回的 Token 数量有误');
       }
       const day = days[Math.floor((at - start) / DAY_MS)];
-      day.tokens += counts.reduce((sum, n) => sum + n, 0);
-      if (!Number.isSafeInteger(day.tokens)) throw new Error('每日 Token 数量超过可精确表示的范围');
+      const tokens = counts.reduce((sum, n) => sum + n, 0);
+      day.count += tokens;
+      if (!Number.isSafeInteger(day.count)) throw new Error('每日 Token 数量超过可精确表示的范围');
+      // Never display provider URLs or custom paths from a client as public labels.
+      if (tokens && typeof bucket.model === 'string' && /^[a-z0-9][a-z0-9._-]{0,79}$/i.test(bucket.model)) {
+        models.set(bucket.model, (models.get(bucket.model) ?? 0) + tokens);
+      }
     }
   }
-  return days;
+  const topModels = [...models].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 3).map(([name, tokens]) => ({ name, tokens }));
+  return { days, topModels, total: days.reduce((sum, day) => sum + day.count, 0) };
 }

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Generator for the kinoward GitHub profile README: fetches GitHub data and renders animated dark/light SVGs.",
+  "description": "Generator for the kinoward GitHub profile README: renders project lists and dark/light activity charts.",
   "engines": {
     "node": ">=24"
   },

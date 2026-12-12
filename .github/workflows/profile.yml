@@ -10,7 +10,7 @@ on:
       - profile.config.ts
       - src/**
       - scripts/fetch-fonts.ts
-      - assets/kino/*.png
+      - assets/icons/**
       - package.json
       - package-lock.json
       - .github/workflows/profile.yml
