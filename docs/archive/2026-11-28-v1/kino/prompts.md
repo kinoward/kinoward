@@ -1,5 +1,7 @@
 # 奇诺与赫尔墨斯骑行循环
 
+> 2026-11 旧版制作记录。以下验证均为当时的结果。文件已归档，详见[归档索引](AGENTS.md)。
+
 ## 参考图
 
 采用 2017 版《キノの旅 -the Beautiful World- the Animated Series》。参考图片下载在仓库外。关键帧使用下列前四组中的四张图片，顺序与提示词一致。
@@ -48,17 +50,17 @@ Create one production animation asset, a cleanly spaced 4-column by 2-row sprite
 | [preview-dark.gif](preview-dark.gif) | 480 × 189 | 24 | 10/1 | 2.400000 s | 254,002 |
 | [preview-light.gif](preview-light.gif) | 480 × 189 | 24 | 10/1 | 2.400000 s | 288,608 |
 
-以下所有路径均相对于本目录 `assets/kino/generated/`。
+下表的文件与本文放在同一个归档目录中。
 
 | 文件 | 尺寸 | 字节 |
 | --- | --- | ---: |
 | [keyframe.png](keyframe.png) | 1536 × 1024 | 1,292,285 |
-| [frames/frame-01.png](frames/frame-01.png) | 1536 × 1024 | 1,249,656 |
-| [frames/frame-02.png](frames/frame-02.png) | 1536 × 1024 | 1,247,392 |
-| [frames/frame-03.png](frames/frame-03.png) | 1536 × 1024 | 1,252,180 |
-| [frames/frame-04.png](frames/frame-04.png) | 1536 × 1024 | 1,256,834 |
-| [frames/frame-05.png](frames/frame-05.png) | 1536 × 1024 | 1,256,538 |
-| [frames/frame-06.png](frames/frame-06.png) | 1536 × 1024 | 1,256,451 |
-| [frames/frame-07.png](frames/frame-07.png) | 1536 × 1024 | 1,257,843 |
-| [frames/frame-08.png](frames/frame-08.png) | 1536 × 1024 | 1,254,252 |
+| [frame-01.png](frame-01.png) | 1536 × 1024 | 1,249,656 |
+| [frame-02.png](frame-02.png) | 1536 × 1024 | 1,247,392 |
+| [frame-03.png](frame-03.png) | 1536 × 1024 | 1,252,180 |
+| [frame-04.png](frame-04.png) | 1536 × 1024 | 1,256,834 |
+| [frame-05.png](frame-05.png) | 1536 × 1024 | 1,256,538 |
+| [frame-06.png](frame-06.png) | 1536 × 1024 | 1,256,451 |
+| [frame-07.png](frame-07.png) | 1536 × 1024 | 1,257,843 |
+| [frame-08.png](frame-08.png) | 1536 × 1024 | 1,254,252 |
 | [contact-sheet.png](contact-sheet.png) | 1536 × 608 | 324,259 |

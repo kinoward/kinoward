@@ -1,4 +1,4 @@
-# 用 GitHub Markdown 和自包含 SVG 渲染主页
+# 原生项目列表与自包含 SVG
 
 ## 状态
 
@@ -6,20 +6,19 @@
 
 ## 背景
 
-首页需要原生的项目链接和折叠说明，还需要并排的周趋势图及带品牌标识的鸣谢。GitHub 会过滤内联 SVG、脚本和自定义样式，详见 [README 过滤规则](../references/research/2026-11-28-v1/github-readme-sanitizer.md)。
+GitHub 会清洗 README 里的 HTML。正文、项目链接和折叠说明需要在脚本不可用时继续工作，统计卡和鸣谢图标需要适配主题与栏宽。
 
 ## 决策
 
-- 自我介绍、项目列表和感谢语用可选取的文字。每个公开项目只有名称指向仓库，私有条目用加粗名称和锁标记。
-- 个人标识、开发数据、项目计数和三行 AI 图标由生成器绘制。README 用 `<picture>` 选择深浅主题，开发数据和 AI 图标另有窄屏版本。
-- 两张统计卡共用一张 SVG 和同一日期窗口。字体只嵌入用到的 Noto Sans SC 字形，三组 AI 图标各自嵌入主题图。
-- 混排图标共享一个自包含 SVG。每枚图标通过 [SVG 的 view 元素](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/view) 定义一个正方形区域。README 中的 `<img src="assets/profile/tools.svg#nvidia">` 只显示该区域，保留各自的 `alt`、`title` 和自然换行。图集本身也保持正方形，避免 GitHub 的自动高度样式压扁图标。
-- README 通过原生 `<details>` 提供统计说明。生成方法见[开发说明](../DEVELOPMENT.md)。
+- 自我介绍、分组项目和鸣谢语保留为可选取的文字。项目引用规则见[项目清单](../DEVELOPMENT.md#项目清单)。统计说明使用原生 `details`。
+- 使用 `picture` 切换主题。统计卡和三组 AI 图标在视口宽度不超过 680 像素时选择窄屏图片。两个趋势图共用一张 SVG，采用相同的日期窗口。图片内嵌所需字形，避免依赖外部字体。
+- 通过 [SVG 的 view 元素](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/view) 给每个图标划分独立区域。引用形式为 `tools.svg#nvidia`，每个 `img` 保留独立的 `alt` 和 `title`。正方形图集允许只设宽度，由浏览器按比例确定高度。
+- [profileAssets](../../profile.config.ts) 统一生成主分支的直连地址。[预览脚本](../../scripts/preview.ts)将清洗后的地址映射回本地，保留主题内的窄屏条件。性能依据见[图片加载对照](../references/research/2026-12-12-v2/readme-delivery.md)。
 
 ## 影响
 
-GitHub 直接呈现正文和项目列表，读者可以复制名称、搜索项目、点开公开仓库。浏览器只需下载一份混排图集，图标更新后整份图集会重新缓存。统计卡是静态图片，无法保留原型的脚本悬停和键盘联动。图表数据随[每日构建](daily-actions-regeneration.md)刷新。
+同一份图集可以随栏宽换行、显示各自的名称，更新一枚图标时会重新缓存整张图。主分支直连避免图片逐个重定向，但历史提交和其他分支也引用当前主分支的图片。发布后要同时核对缓存与[线上图片样式](../troubleshooting/svg-rendering/readme-images.md)。
 
 ## 考虑的替代方案
 
-旧版为每个项目生成一张整行图片。采用原生列表可让长仓库名在手机上自然换行，也能避免误给私有项目添加图片链接。第三方统计卡无法复用当前的 Token 计算口径。
+逐项生成图片会增加网络请求，长仓库名也难以自然换行。把整页做成单图会失去项目的独立链接。当前方案保留原生文字，把需要控制图形或字体的部分交给 SVG。

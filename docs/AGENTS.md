@@ -1,16 +1,14 @@
-# docs/AGENTS.md
+# 项目文档导航
 
-`docs/` 目录索引。先读根目录 `AGENTS.md`，再按任务进入下面的目录。
+项目规则见[根目录入口](../AGENTS.md)。第一次维护主页，请从[开发说明](DEVELOPMENT.md)开始。
 
 ## 目录索引
 
-- [AGENTS.md](AGENTS.md) - 当前索引
-- [DEVELOPMENT.md](DEVELOPMENT.md) - 生成器用法、项目可见性、数据口径、图标和已知限制
-- [harness/AGENTS.md](harness/AGENTS.md) - 治理规则、检查脚本、文档维护规范
-- [design-docs/AGENTS.md](design-docs/AGENTS.md) - 架构与设计决策
-- [product-specs/AGENTS.md](product-specs/AGENTS.md) - 项目状态与设计方向
-- [references/AGENTS.md](references/AGENTS.md) - 外部资料与版本化调研
-- [troubleshooting/AGENTS.md](troubleshooting/AGENTS.md) - 排障知识库
-- [exec-plans/AGENTS.md](exec-plans/AGENTS.md) - 执行计划（`active/` 进行中，`completed/` 已完成）
-- [generated/AGENTS.md](generated/AGENTS.md) - 自动生成资料的临时入口
-- [archive/AGENTS.md](archive/AGENTS.md) - 历史归档
+- [AGENTS.md](AGENTS.md) - 本页
+- [DEVELOPMENT.md](DEVELOPMENT.md) - 安装、预览、改内容、构建和验证
+- [product-specs/AGENTS.md](product-specs/AGENTS.md) - 主页现状、内容与视觉约定
+- [design-docs/AGENTS.md](design-docs/AGENTS.md) - 渲染方案、自动更新和文档治理的决策
+- [troubleshooting/AGENTS.md](troubleshooting/AGENTS.md) - 按症状查找处理方法
+- [references/AGENTS.md](references/AGENTS.md) - GitHub 渲染行为和性能实测
+- [harness/AGENTS.md](harness/AGENTS.md) - AI 执行规则、文档维护和检查脚本
+- [archive/AGENTS.md](archive/AGENTS.md) - 历史调研、已退役功能、素材和配套脚本

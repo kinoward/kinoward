@@ -1,36 +1,19 @@
-# 只部署大禹治库的文档体系
+# 文档体系部署范围
 
 ## 状态
 
-已接受（2026-11-28）
+已接受，2026-11-28 确定部署边界
 
 ## 背景
 
-用户要求按 Harness Engineering 补齐 `AGENTS.md` 和文档体系，但不要 Issue 流程和仓库约束。
-
-大禹治库（dayu-harness）的 `scaffold.sh` 会把所有 `default=true` 的能力放进部署集，`--enable` 和 `--only` 只能往里加，没有排除开关。必选集里有两项属于仓库约束：
-
-- `git.commit-format`：装 `@commitlint/cli` 和 `@commitlint/config-conventional`，写入 `commitlint.config.cjs`，执行 `git config core.hooksPath .husky`，并加上 `.husky/commit-msg` 钩子，不符合 Conventional Commits 的提交会被拒。
-- `project.gitignore`：按项目内容识别出 Node 和 Python 模板，向 `.gitignore` 合并 48 条规则，其中包括 `.claude/` 和 `skills-lock.json`。
+项目需要统一的文档入口和检查方法。初始化时的上游模板还会安装提交钩子并改写忽略规则，因此只引入文档相关部分。
 
 ## 决策
 
-- 按 `scaffold.sh --dry-run` 给出的清单，原样复制 `core`、`ai.execution`、`ai.memory`、`knowledge.*`、`project.context` 的模板。这些模板没有 `__DAYU_*` 占位符，复制结果和脚本渲染结果一致。不运行 `scaffold.sh --apply`。
-- 入口文档按实际启用的能力裁剪：根 `AGENTS.md`、各级 `AGENTS.md`、`maintenance.md`、`ai-execution.md`、`ai-memory.md` 都删掉了未部署能力（commitlint、PR、Issue、发布、初始化问答）的内容（2026-11-28 第二次裁剪）。
-- 版本基线：
-  - 用 `ensure-environment.sh --apply` 补上 `VERSION` 和 `CHANGELOG.md`。
-  - 手动给 `package.json` 和 `package-lock.json` 根部加上 `version: 0.1.0`。文档能力不需要 Node 工具链，所以脚本不会写这一项。
-  - 这样 `validate.sh` 的版本一致性检查才能通过。
+- 维护项目入口、AI 执行与记忆规则、设计决策、调研、排障、归档和项目状态。空的计划与草稿目录[按需创建](../harness/maintenance.md#按需创建目录)。
+- 不由文档体系管理 commitlint、Git 钩子、忽略规则、Issue、PR、分支保护或版本发布。主页自己的[自动更新工作流](daily-actions-regeneration.md)独立运行。
+- [版本文件](../../VERSION)、[变更记录](../../CHANGELOG.md)和两个 npm 清单保留同一版本基线，供 `validate.sh` 检查。日常更新主页无需递增版本号。
 
 ## 影响
 
-- 提交信息靠约定使用 Conventional Commits，没有机械校验。
-- 检查脚本需要手动运行，没有接入 hooks 或 CI。
-- 因为没有运行 `scaffold.sh --apply`，也就没有它的 capability-smoke 结果。
-- 本项目已裁剪上游模板，升级步骤见[文档维护规范](../harness/maintenance.md#升级大禹治库模板)。
-- 版本基线涉及 `package.json`、`package-lock.json`、`VERSION` 和 `CHANGELOG.md`。锁文件的顶层 `version` 和 `packages[""].version` 都要与基线一致。
-
-## 考虑的替代方案
-
-- **完整部署后再删掉不要的部分**：会改本地 git 配置（`core.hooksPath`）、安装 npm 依赖、改写 `.gitignore`，回滚麻烦。
-- **修改大禹治库的 manifest，把这两项改为非必选**：改的是工具本身，升级后会失效。
+提交信息遵循根目录约定。文档检查需[手动运行](../harness/maintenance.md#检查)。升级上游模板时逐项比较需要的能力，避免覆盖本项目的配置。

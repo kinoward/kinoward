@@ -1,13 +1,13 @@
-# 项目状态快照
+# 项目状态
 
-> 更新于 2026-12-12。历史记录看 git log，决策看 `docs/design-docs/`。
+> 2026-12-12 核对。阶段为日常维护，不单独发布版本号。
 
 ## 当前状态
 
-- 个人主页采用[新版设计](design-direction.md)，按用途展示公开项目和获准公开简介的私有项目。
-- GitHub Actions [每天更新](../design-docs/daily-actions-regeneration.md)公开仓库、贡献和 AI Token 统计。私有项目清单及带日期的汇总由本人维护。
-- 项目处于日常维护阶段，不单独发布版本号。
+- [现版主页](design-direction.md)已经上线。项目按用途混排，公开项目可跳转，获准披露的私有项目只显示名称、锁和简介。
+- GitHub 和 Vibe Usage 统计由[每日工作流](../design-docs/daily-actions-regeneration.md)更新。私有项目清单与带日期的汇总仍需手动维护。
+- 鸣谢图标已全部矢量化。README 直连主分支图片，复访可以复用缓存。首次打开仍受 GitHub 页面加载和网络状况影响，见[实测边界](../references/research/2026-12-12-v2/readme-delivery.md)。
 
-## 下一步
+## 维护重点
 
-维护[项目清单](../DEVELOPMENT.md#项目清单)时，逐项确认可以公开的内容。更新前用深浅主题预览检查图表、锁标记和仓库链接。
+变更公开内容时检查[项目可见性](../DEVELOPMENT.md#项目清单)。变更图表或图标时复核主题、窄屏和线上缓存。历史版本见[归档](../archive/AGENTS.md)。

@@ -1,9 +1,9 @@
-# docs/product-specs/AGENTS.md
+# 产品约定
 
-项目内容：项目是什么、要做成什么样。不是 AI 行为规范。
+首页内容、视觉和当前维护状态。
 
 ## 目录索引
 
 - [AGENTS.md](AGENTS.md) - 当前索引
-- [project-status.md](project-status.md) - 项目状态快照：当前阶段和下一步
-- [design-direction.md](design-direction.md) - 设计方向：页面结构、定稿风格与交互。改视觉或文案前先读
+- [project-status.md](project-status.md) - 上线状态和维护重点
+- [design-direction.md](design-direction.md) - 页面结构、定稿风格和交互
