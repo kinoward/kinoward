@@ -11,6 +11,7 @@
     "fonts": "node scripts/fetch-fonts.ts",
     "build": "node src/build.ts",
     "build:offline": "node src/build.ts --offline",
+    "check:privacy": "node scripts/check-privacy.mjs",
     "preview": "node scripts/preview.ts",
     "shots": "node scripts/shots.ts"
   },

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { profileAssets } from '../profile.config.ts';
+import config, { profileAssets } from '../profile.config.ts';
 import { projectCount, projectGroups, projectList } from '../src/sections/projects.ts';
 import { assistants, featured, models, tools } from '../src/icons.ts';
 import { toolGrid, toolSprite } from '../src/sections/thanks.ts';
