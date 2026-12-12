@@ -1,58 +1,73 @@
-// Hand-written content for the profile. Live numbers (stars, languages, contributions…) come from
-// the GitHub API at build time; everything a person would want to edit by hand lives here.
-
-export interface ProjectEntry {
-  repo: string; // repository name under `login`
-  zh?: string; // optional Chinese name shown after the repo name
+export interface Project {
+  repo: string;
   desc: string;
 }
 
-export interface LinkEntry {
-  label: string; // button text, e.g. '发邮件'
-  href: string; // https://… or mailto:…
+export interface Group {
+  title: string;
+  projects: Project[];
 }
 
 const config = {
   login: 'kinoward',
-  name: 'KINO WARD',
-  role: '前端开发者 · AI Agent 工具作者',
-  intro: 'Web 前端出身，现在主要做 AI Agent 开发工具，让 Agent 在真实项目里长期好用。业余时间拍照、旅行。',
-  status: '在路上',
-  city: '杭州',
-  coords: 'N30°15′ E120°10′',
+  name: 'Kino Ward',
+  intro: [
+    '我是常驻杭州的前端与全栈工程师，最近在为 **AI 编程助手**写工具。',
+    '我想把团队的开发约定留在仓库里。这样，换一个助手或开一个新会话，也不用从头交代。',
+    '我喜欢摄影和旅行，也会写工具处理照片和视频。',
+  ],
 
-  // Optional Chinese copy for the automatically discovered, owned non-fork repositories.
-  projects: [
-    { repo: 'dayu-harness-skill', zh: '大禹治库', desc: '把一次性的 AI 协作提示，沉淀成仓库里长期运行的治理规则' },
-    { repo: 'midJourney-prompt-helper', desc: 'MidJourney 提示词组合助手' },
-    { repo: 'dsh-plugin-subhub', desc: '为 DeepSeek Harness 接入 ChatGPT、Grok、Copilot 订阅账户' },
-    { repo: 'macos-speech-fieldnotes', desc: 'macOS 端侧普通话识别：时间戳转写、视频字幕、实时中译英' },
-    { repo: 'offline-watermark', desc: '在浏览器里离线给 PDF / JPEG 加水印，文件不上传' },
-    { repo: 'human-overdrive', desc: 'Vibe Hacks #06 参赛作品，汽车与摩托 3D 竞速' },
-    { repo: 'agent-skills', desc: '面向 Claude Code、Codex 等编程 Agent 的技能合集' },
-    { repo: 'beijing-salary-calc', desc: '北京薪资个税计算器，顺带算出企业用工成本' },
-    { repo: 'blog', desc: '个人博客' },
-    { repo: 'Blog-back', desc: '个人知识库，记录与分享学习笔记' },
-    { repo: 'crawlar-kegg-db', desc: 'KEGG 数据库爬虫，供学习使用' },
-    { repo: 'kinoward', desc: '就是你正在看的这个主页' },
-    { repo: 'university', desc: '大学课程学习笔记与复习资料' },
-  ] satisfies ProjectEntry[],
+  groups: [
+    {
+      title: 'AI 编程与开发工具',
+      projects: [
+        { repo: 'dayu-harness-skill', desc: '把反复交代的团队约定写进仓库，让编程助手按同一套规则工作' },
+        { repo: 'agent-skills', desc: '把环境配置、代码提交和文档整理做成可复用的 Agent 技能' },
+        { repo: 'dsh-plugin-subhub', desc: '让 DeepSeek Harness 接入 ChatGPT、Grok 和 Copilot 订阅' },
+      ],
+    },
+    {
+      title: '影像与内容创作',
+      projects: [
+        { repo: 'offline-watermark', desc: '在浏览器里给 JPEG 和 PDF 加水印，文件不用上传' },
+        { repo: 'macos-speech-fieldnotes', desc: '用 macOS 端侧语音识别生成视频字幕，支持普通话实时转译' },
+        { repo: 'midJourney-prompt-helper', desc: '组合用于 Midjourney 绘图的提示词' },
+        { repo: 'world-model-imagegen-research', desc: '从一张产品图出发，重建 3D 场景并测试不同机位的成像' },
+      ],
+    },
+    {
+      title: '网站与托管',
+      projects: [
+        { repo: 'kinoward', desc: '用 SVG 和 GitHub Actions 每天更新这份个人主页' },
+        { repo: 'blog', desc: '记录开发实践和个人思考' },
+      ],
+    },
+    {
+      title: '网络与数据',
+      projects: [
+        { repo: 'crawlar-kegg-db', desc: '采集 KEGG 数据的学习项目' },
+      ],
+    },
+    {
+      title: '应用与原型',
+      projects: [
+        { repo: 'human-overdrive', desc: '用北京路网制作的 3D 竞速游戏，独立参加 Vibe Hacks #06' },
+        { repo: 'beijing-salary-calc', desc: '测算北京的税后工资和企业用工成本' },
+      ],
+    },
+    {
+      title: '写作与学习',
+      projects: [
+        { repo: 'Blog-back', desc: '整理个人知识库和学习笔记' },
+        { repo: 'university', desc: '汇总大学课程笔记与复习资料' },
+      ],
+    },
+  ] satisfies Group[],
 
-  tech: {
-    languages: ['TypeScript', 'Python', 'Swift', 'Shell', 'Markdown'],
-    tools: [
-      'React', 'Vue.js', 'Node.js', 'Vite', 'WXT', 'Tailwind', 'Sass', 'ECharts', 'Three.js',
-      'WebAssembly', 'FFmpeg', 'Git', 'GitHub Actions', 'npm', 'Vercel', 'Claude Code', 'DeepSeek',
-    ],
-    interests: ['摄影', '旅行'],
-  },
-  comms: ['下一站去哪儿？', '这一站拍够了吗？', '油还够跑 300 公里', '今天提交了吗？', '前面有家咖啡馆'],
-
-  contact: {
-    headline: '欢迎交流与合作。',
-    sub: 'Agent 工具、前端工程，或者聊聊摄影。',
-    // Each link becomes a clickable button under the contact section. Empty = no buttons.
-    links: [{ label: '发邮件', href: 'mailto:atomwangda@gmail.com' }] satisfies LinkEntry[],
+  thanks: {
+    deepseek: '感谢梁文锋先生对开源 AI 的持续投入，以及深度求索团队对开源社区的贡献',
+    assistants: '谢谢你们陪我写代码，尤其是我盯着报错发呆的时候',
+    models: '感谢每一位推动基础模型发展、探索世界模型的研究者和开发者',
   },
 };
 
