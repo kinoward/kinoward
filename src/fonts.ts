@@ -42,7 +42,12 @@ export class FontSet {
   async css(): Promise<string> {
     const rules: string[] = [];
     for (const [key, chars] of this.used) {
-      const woff2 = await subsetFont(font(key).buffer, [...chars].join(''), { targetFormat: 'woff2' });
+      // Keep only kerning and standard ligatures for the horizontal labels.
+      const woff2 = await subsetFont(font(key).buffer, [...chars].join(''), {
+        targetFormat: 'woff2',
+        keepFeatures: ['kern', 'liga'],
+        noHinting: true,
+      });
       rules.push(`@font-face{font-family:${key};src:url(data:font/woff2;base64,${woff2.toString('base64')}) format("woff2")}`);
     }
     return rules.join('\n');
