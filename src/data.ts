@@ -32,9 +32,9 @@ async function graphql(token: string, query: string, variables: Record<string, s
     headers: { authorization: `bearer ${token}`, 'content-type': 'application/json', 'user-agent': 'profile-generator' },
     body: JSON.stringify({ query, variables }),
   });
-  if (!res.ok) throw new Error(`GitHub GraphQL returned HTTP ${res.status}: ${await res.text()}`);
+  if (!res.ok) throw new Error(`GitHub GraphQL returned HTTP ${res.status}`);
   const body = await res.json();
-  if (body.errors) throw new Error(`GraphQL: ${JSON.stringify(body.errors)}`);
+  if (body.errors) throw new Error('GitHub GraphQL reported errors while reading the profile.');
   return body.data;
 }
 

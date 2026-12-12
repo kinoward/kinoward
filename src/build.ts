@@ -2,11 +2,11 @@
 //   GITHUB_TOKEN=… node src/build.ts        live data (token needs only public read access)
 //   node src/build.ts --offline               reuse .cache/data.json from the last live run
 import { existsSync, mkdirSync, renameSync, rmdirSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import config, { profileAssets } from '../profile.config.ts';
 import { fetchFonts } from '../scripts/fetch-fonts.ts';
-import { fetchData, type ProfileData } from './data.ts';
+import { CACHE_DIR, loadData, prepareCache } from './snapshot.ts';
 import { countLabel, projectGroups, projectList, renderCounts } from './sections/projects.ts';
 import { chartSummary, notes, renderActivity } from './sections/telemetry.ts';
 import { labels, renderThanks, toolGrid, toolSprite } from './sections/thanks.ts';
@@ -15,24 +15,7 @@ import { MODES, PALETTES, type Mode } from './theme.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const OUT = join(ROOT, 'assets', 'profile');
-const CACHE_DIR = join(ROOT, '.cache');
-const CACHE = join(CACHE_DIR, 'data.json');
 const PUBLISH_LOCK = join(CACHE_DIR, 'profile-publish.lock');
-
-async function loadData(stage: string): Promise<ProfileData> {
-  if (process.argv.includes('--offline')) {
-    const data = JSON.parse(await readFile(CACHE, 'utf8'));
-    if (data.contributions?.commits === undefined) throw new Error('旧版缓存缺少分类统计，请先联网运行 npm run build。');
-    return data;
-  }
-  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  if (!token) throw new Error('Set GITHUB_TOKEN (or GH_TOKEN), or run with --offline after one live build.');
-  const data = await fetchData(token, process.env.VIBE_USAGE_API_KEY);
-  const snapshot = join(stage, 'data.json');
-  await writeFile(snapshot, JSON.stringify(data, null, 2));
-  await rename(snapshot, CACHE);
-  return data;
-}
 
 function monogram(mode: Mode) {
   const p = PALETTES[mode];
@@ -44,7 +27,7 @@ function monogram(mode: Mode) {
 }
 
 async function renderProfile(stage: string) {
-  const data = await loadData(stage);
+  const data = await loadData(process.argv.includes('--offline'));
   await fetchFonts();
   const groups = projectGroups(data.repos);
   const imagesDir = join(stage, 'profile');
@@ -138,7 +121,7 @@ function publish(stage: string, previous: string) {
 }
 
 async function main() {
-  await mkdir(CACHE_DIR, { recursive: true });
+  await prepareCache();
   const stage = await mkdtemp(join(CACHE_DIR, 'profile-build-'));
   const previous = join(stage, 'previous-profile');
   let published = false;

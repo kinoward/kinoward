@@ -1,3 +1,23 @@
 node_modules/
 .cache/
 preview/
+
+# Local credentials and unredacted exports
+.env
+.env.*
+!.env.example
+.envrc
+.npmrc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+secrets.json
+local-repos.json
+private-summary.json
+model-totals.json
+review-data.json
