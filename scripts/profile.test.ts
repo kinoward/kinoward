@@ -51,7 +51,7 @@ test('weekly totals preserve partial Sunday-to-Saturday weeks and leap days', ()
 
 test('tool icons share one SVG with a distinct view and title for each icon', () => {
   const sprite = toolSprite();
-  const images = [...toolGrid().matchAll(/<img src="([^"]+)" alt="([^"]+)" title="([^"]+)"/g)];
+  const images = [...toolGrid().matchAll(/<img src="([^"]+)" alt="([^"]+)" title="([^"]+)" width="48">/g)];
   const views = [...sprite.matchAll(/<view id="([^"]+)" viewBox="([^"]+)"\/>/g)];
   assert.deepEqual(images.map(([, src, alt, title]) => [src, alt, title]),
     tools.map(([id, name]) => [`${profileAssets}/tools.svg#${id}`, name, name]));

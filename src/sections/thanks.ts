@@ -66,9 +66,9 @@ ${cells.join('\n')}
 </svg>\n`;
 }
 
-// The browser fetches one file. Each fragment selects one tile, retaining native wrapping and titles.
+// The square view supplies the height. Setting both dimensions makes GitHub add a gray placeholder behind each tile.
 export function toolGrid() {
   return '<p align="center">\n' + tools.map(([id, name]) =>
-    `<img src="${profileAssets}/tools.svg#${id}" alt="${esc(name)}" title="${esc(name)}" width="48" height="48">`
+    `<img src="${profileAssets}/tools.svg#${id}" alt="${esc(name)}" title="${esc(name)}" width="48">`
   ).join('') + '\n</p>';
 }
