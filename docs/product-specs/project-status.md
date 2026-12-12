@@ -6,7 +6,7 @@
 
 - [现版主页](design-direction.md)已经上线。项目按用途混排，公开项目可跳转，获准披露的私有项目只显示名称、锁和简介。
 - GitHub 和 Vibe Usage 统计由[每日工作流](../design-docs/daily-actions-regeneration.md)更新。私有项目清单与带日期的汇总仍需手动维护。
-- [提交前的隐私检查](../DEVELOPMENT.md#提交前的隐私检查)可在本地运行，推送和 PR 也会自动检查。只有 `main` 执行主页生成和发布。
+- 本地可用[提交前隐私检查](../DEVELOPMENT.md#提交前的隐私检查)，新克隆可[核对钩子来源](../DEVELOPMENT.md#确认本地钩子)。GitHub 只在 `main` 生成和发布主页，公开产物在发布前完成检查。
 - 鸣谢图标已全部矢量化。README 直连主分支图片，复访可以复用缓存。首次打开仍受 GitHub 页面加载和网络状况影响，见[实测边界](../references/research/2026-12-12-v2/readme-delivery.md)。
 
 ## 维护重点
