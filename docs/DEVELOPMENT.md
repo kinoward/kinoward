@@ -5,7 +5,7 @@
 ## 工作方式
 
 1. `src/data.ts` 读取 GitHub 的贡献日历、分类统计、关注者和公开仓库。配置 Vibe Usage 密钥后，同步读取 Token 数据。
-2. `src/sections/` 输出原生项目列表和自包含图表。`src/fonts.ts` 把每张 SVG 用到的 Noto Sans SC 字形嵌入图片。
+2. `src/sections/` 输出原生项目列表和自包含图表。`src/fonts.ts` 将 Noto Sans SC 按图中实际字符裁剪，只保留横排标签用到的字距调整和标准连字，去掉字体微调指令。
 3. `src/build.ts` 在临时目录中生成深浅主题和窄屏图片，再一起发布图片目录和 README。主题和尺寸通过 `<picture>` 选择，见[主页渲染方案](design-docs/svg-picture-profile.md)。
 4. GitHub Actions 每天北京时间 08:00 运行。触发条件、所需密钥和提交行为见[每日自动更新](design-docs/daily-actions-regeneration.md)。
 
@@ -23,6 +23,7 @@ npm run shots -- 0
 ```
 
 - 首次构建需要联网。离线构建复用 `.cache/data.json` 和 `.cache/fonts/`。旧版年历缓存需要先联网刷新。
+- README 中的图片直连 `raw.githubusercontent.com` 的 `main` 分支，避免逐张跳转。其他分支或历史提交的 README 也会显示 `main` 上的图片。检查本地改动时使用下面的预览命令，它会把这些地址映射回本地生成文件。
 - `npm run preview` 会把当前 README 发给 GitHub Markdown 接口，并将结果写到 `preview/light.html` 和 `preview/dark.html`。发送前确认内容可公开。
 - `npm run shots -- 0` 用 Chrome 检查图片加载并保存两张全页截图。可通过 `CHROME_PATH` 指定 Chrome 路径。发布前也要检查手机宽度下的双栏统计、长项目名和图标换行。
 
