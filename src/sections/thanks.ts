@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assistants, featured, models, tools } from '../icons.ts';
 import { measure } from '../fonts.ts';
-import { Doc, dataUri, esc } from '../svg.ts';
+import { Doc, esc } from '../svg.ts';
 import { PALETTES, type Mode } from '../theme.ts';
 
 export const labels = {
@@ -13,14 +13,8 @@ export const labels = {
 
 const TILE = 128;
 const ICONS = join(import.meta.dirname, '../../assets/icons');
-// These logos either only have a bitmap source or are smaller as a bitmap at this size.
-const bitmaps = new Set(['lingbot-world', 'iterm2', 'vibe-usage', 'zustand', 'pillow', 'vuepress', 'auth-js', 'imagemagick']);
 
 function icon(id: string, x: number, y: number, size: number) {
-  if (bitmaps.has(id)) {
-    const url = dataUri(join(ICONS, id + '.png'), 'image/png');
-    return `<image href="${url}" x="${x}" y="${y}" width="${size}" height="${size}"/>`;
-  }
   const svg = readFileSync(join(ICONS, id + '.svg'), 'utf8').trim();
   return `<g transform="translate(${x} ${y}) scale(${size / TILE})">${svg}</g>`;
 }

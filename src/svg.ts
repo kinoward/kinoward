@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { FontSet, type Stack } from './fonts.ts';
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -52,7 +51,3 @@ ${body}
 }
 
 export const r = (n: number) => Math.round(n * 100) / 100;
-
-export function dataUri(path: string, mime: string): string {
-  return `data:${mime};base64,${readFileSync(path).toString('base64')}`;
-}
