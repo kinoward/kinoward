@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { projectCounts, projectGroups, projectList } from '../src/sections/projects.ts';
+import { weeklyTotals, yearWindow } from '../src/year-window.ts';
+
+test('only the curated private entry stays visible when a public repo disappears', () => {
+  const groups = projectGroups([{ name: 'listed', description: null }], [{
+    title: '项目',
+    projects: [
+      { repo: 'missing', desc: 'hidden' },
+      { repo: 'approved', desc: 'locked', private: true },
+      { repo: 'listed', desc: 'linked' },
+    ],
+  }]);
+  assert.deepEqual(projectCounts(groups), { open: 1, locked: 1 });
+  const list = projectList(groups);
+  assert.doesNotMatch(list, /missing|hidden/);
+  assert.match(list, /<li><strong>approved<\/strong> 🔒 — locked<\/li>/);
+  assert.match(list, /href="https:\/\/github.com\/kinoward\/listed"/);
+  assert.equal(list.match(/href=/g)?.length, 1);
+});
+
+test('new public repos are escaped, and a locked title cannot acquire a link automatically', () => {
+  const groups = projectGroups([
+    { name: 'new', description: '<img src="example"> & more' },
+    { name: 'Example', description: 'external description' },
+  ], [{ title: '项目', projects: [{ repo: 'example', desc: 'curated', private: true }] }]);
+  assert.equal(groups.at(-1)?.title, '其他项目');
+  assert.deepEqual(projectCounts(groups), { open: 1, locked: 1 });
+  const list = projectList(groups);
+  assert.doesNotMatch(list, /<img|external description|href="[^"]+\/example"/i);
+  assert.match(list, /&lt;img src=&quot;example&quot;&gt; &amp; more/);
+});
+
+test('weekly totals preserve partial Sunday-to-Saturday weeks and leap days', () => {
+  for (let day = 1; day <= 7; day++) {
+    const { dates } = yearWindow(`2024-03-0${day}T12:00:00Z`);
+    const weeks = weeklyTotals(dates.map(date => ({ date, count: 1 })));
+    assert.equal(dates.length, 365);
+    assert(dates.includes('2024-02-29'));
+    assert.equal(weeks.length, 53);
+    assert.equal(weeks[0], 7 - new Date(dates[0]).getUTCDay());
+    assert.equal(weeks.at(-1), 1 + new Date(dates.at(-1)!).getUTCDay());
+    assert.equal(weeks.reduce((a, b) => a + b), 365);
+  }
+});

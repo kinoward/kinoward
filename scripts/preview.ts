@@ -22,29 +22,44 @@ const linkedHtml = html.replace(/ href="#([^"]+)"/g, (href, id) =>
   html.includes(` id="user-content-${id}"`) ? ` href="#user-content-${id}"` : href);
 
 const THEMES = {
-  dark: { bg: '#0d1117', fg: '#e6edf3', border: '#30363d' },
-  light: { bg: '#ffffff', fg: '#1f2328', border: '#d1d9e0' },
+  dark: { bg: '#0d1117', fg: '#f0f6fc', border: '#3d444d', link: '#58a6ff' },
+  light: { bg: '#ffffff', fg: '#1f2328', border: '#d1d9e0', link: '#0969da' },
 };
 
 await mkdir(join(ROOT, 'preview'), { recursive: true });
 for (const [mode, t] of Object.entries(THEMES)) {
-  // <picture> picks by the OS preference; force the theme being previewed instead.
+  // Force the preview theme without losing the narrow-screen sources.
   const body = linkedHtml
     .replace(/<themed-picture[^>]*>|<\/themed-picture>/g, '')
-    .replace(/<picture>[\s\S]*?<img ([^>]*?)src="([^"]+)-light\.svg"([^>]*)>\s*<\/picture>/g,
-      (_m, a, src, b) => `<img ${a}src="${src}-${mode}.svg"${b}>`)
-    .replace(/(<img\b[^>]*?\bsrc=")assets\/profile\//g, '$1../assets/profile/');
-  const page = `<!doctype html><html><head><meta charset="utf-8"><title>profile preview · ${mode}</title>
+    .replace(/<source media="([^"]*)"[^>]*>/g, (tag, media) => {
+      if (!media.includes(`prefers-color-scheme: ${mode}`)) return '';
+      return tag.replace(media, media.replace(/( and )?\(prefers-color-scheme: \w+\)/, '') || 'all');
+    })
+    .replace(/(src|srcset|href)="assets\//g, '$1="../assets/');
+  const page = `<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>profile preview · ${mode}</title>
 <style>
 html{color-scheme:${mode}}
-body{margin:0;background:${t.bg};color:${t.fg};font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.box{max-width:838px;margin:24px auto;border:1px solid ${t.border};border-radius:6px;padding:24px}
-.markdown-body img{max-width:100%;box-sizing:content-box;background-color:${t.bg}}
-.markdown-body p,.markdown-body>div{margin:0 0 16px}
-.markdown-body a{color:#4493f8}
+body{margin:0;background:${t.bg};color:${t.fg};font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.box{max-width:842px;margin:24px auto;border:1px solid ${t.border};border-radius:6px;padding:24px}
+.markdown-body{overflow-wrap:anywhere}
+.markdown-body img{max-width:100%;box-sizing:content-box;vertical-align:middle}
+.markdown-body p,.markdown-body ul,.markdown-body details{margin:0 0 16px}
+.markdown-body summary{cursor:pointer}
+.markdown-body a{color:${t.link}}
+.markdown-body h2,.markdown-body h3{margin:24px 0 16px;line-height:1.25;font-weight:600}
+.markdown-body h2{font-size:1.5em;padding-bottom:.3em;border-bottom:1px solid ${t.border}}
+.markdown-body h2:first-child{margin-top:0}
+.markdown-body h3{font-size:1.25em}
+.markdown-body ul{padding-left:2em}
+.markdown-body li+li{margin-top:.25em}
+.markdown-body hr{border:none;border-top:1px solid ${t.border};margin:24px 0}
+@media(max-width:680px){.box{padding:15px;margin:0}}
 </style></head><body><div class="box"><article class="markdown-body">${body}</article></div></body></html>`;
   await writeFile(join(ROOT, 'preview', `${mode}.html`), page);
 }
 const pictures = (html.match(/<picture>/g) ?? []).length;
-const linked = (html.match(/<a [^>]*href="https:\/\/github\.com[^"]*"[^>]*><themed-picture/g) ?? []).length;
-console.log(`preview/dark.html + preview/light.html · ${pictures} <picture> kept · ${linked} linked rows`);
+const linked = (html.match(/<li><a href="https:\/\/github\.com\//g) ?? []).length;
+const locked = (html.match(/<li><strong>[^<]+<\/strong> 🔒/g) ?? []).length;
+console.log(`preview/dark.html + preview/light.html · ${pictures} pictures · ${linked} public links · ${locked} locked projects`);
