@@ -7,14 +7,14 @@
 
 我喜欢摄影和旅行，也会写工具处理照片和视频。
 
-<picture><source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="assets/profile/activity-mobile-dark.svg"><source media="(max-width: 680px) and (prefers-color-scheme: light)" srcset="assets/profile/activity-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/profile/activity-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/activity-light.svg"><img alt="近 365 天 GitHub 贡献 3,797 次，活跃 178 天。AI Token 用量 58,404,587,933，含缓存读写" src="assets/profile/activity-light.svg" width="100%"></picture>
+<picture><source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="assets/profile/activity-mobile-dark.svg"><source media="(max-width: 680px) and (prefers-color-scheme: light)" srcset="assets/profile/activity-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/profile/activity-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/profile/activity-light.svg"><img alt="近 365 天 GitHub 贡献 3,802 次，活跃 179 天。AI Token 用量 58,404,587,933，含缓存读写" src="assets/profile/activity-light.svg" width="100%"></picture>
 
 <details>
 <summary>2025.12.13 — 2026.12.12 · 查看统计口径</summary>
 
-过去 365 天的 GitHub 日历共 3,797 次贡献，分类统计共 3,796 次。两项均保留 GitHub 返回的原值。
+过去 365 天的 GitHub 日历共 3,802 次贡献，分类统计共 3,801 次。两项均保留 GitHub 返回的原值。
 
-提交 729 · 拉取请求 16 · Issue 8 · 评审 1 · 建仓 11 · 受限贡献 3,031
+提交 734 · 拉取请求 16 · Issue 8 · 评审 1 · 建仓 11 · 受限贡献 3,031
 
 按周日到周六汇总，首尾周只计算统计范围内的日期。Stars 来自本人拥有的非 fork 公开仓库。
 
