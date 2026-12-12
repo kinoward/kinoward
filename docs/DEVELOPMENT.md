@@ -13,14 +13,18 @@
 
 ## 快速上手
 
-在仓库根目录使用 Node.js 24 或更新版本及 npm。先检查随仓库提交的页面，无需 GitHub 凭据或 Vibe Usage 密钥。
+只看效果可以直接打开 [GitHub 主页](https://github.com/kinoward)。本地维护需要 Git、Node.js 24 或更新版本及 npm。以下命令在仓库根目录执行。
+
+运行 `npm run check:privacy` 即可**检查暂存区**，无需安装依赖。新克隆的仓库可先[确认本地钩子](#确认本地钩子)。
+
+要**验证随仓库提交的主页**，先安装依赖，再运行测试。以下命令无需 GitHub 或 Vibe Usage 凭据，不会重写 README 或 SVG，也不会安装 Git 钩子。
 
 ```bash
 npm ci --ignore-scripts
 node --test scripts/*.test.ts
 ```
 
-**只看现版可以跳过构建**。预览和在线构建都支持环境变量 `GITHUB_TOKEN` 或 `GH_TOKEN`。已设置其中之一时，直接用 `npm run preview`。下例适用于已登录 GitHub CLI 的环境。
+**预览当前 README** 可以跳过构建。预览和在线构建都支持环境变量 `GITHUB_TOKEN` 或 `GH_TOKEN`。已设置其中之一时，直接用 `npm run preview`。下例适用于已登录 GitHub CLI 的环境。
 
 ```bash
 GITHUB_TOKEN="$(gh auth token)" npm run preview
@@ -57,17 +61,36 @@ git diff --check
 
 ## 提交前的隐私检查
 
-暂存改动后运行 `npm run check:privacy`。检查读取整个 Git 暂存区，覆盖被强制加入的本地缓存、环境文件、常见凭据、带认证信息的 URL、用户目录路径、原始用量字段及非预期的主页输出文件。命中时只报告文件名和原因。清理后重新暂存并复查。
+暂存改动后运行 `npm run check:privacy`。[检查脚本](../scripts/check-privacy.mjs)读取整个 Git 暂存区，检查被强制加入的缓存和环境文件、常见凭据、带认证信息的 URL、用户目录路径、原始用量字段和非预期的主页输出文件。命中时只报告文件名和原因。**只修改工作区不会更新检查结果**，修正后要重新暂存并复查。
 
-支持[具名钩子](https://git-scm.com/docs/git-hook)的 Git 可以在新克隆中单独启用自动检查。下列命令仅修改当前仓库，保留已有的钩子目录。
+[只读工作流](../.github/workflows/privacy.yml)在推送或 PR 触发后检查检出的版本并执行[隐私测试](../scripts/privacy.test.ts)。它无法阻止已推送的内容进入历史。若密钥已经公开，先撤销或轮换，再处理文件和日志。项目简介能否公开仍需[人工确认](#项目清单)。
+
+### 确认本地钩子
+
+[普通克隆不会复制客户端钩子](https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks)。Git 2.54 起支持[具名钩子](https://git-scm.com/docs/git-hook/2.54.0)，可用以下命令查看 `profile-privacy` 的来源和实际命令。
+
+```bash
+git hook list --show-scope pre-commit
+git config --get hook.profile-privacy.command
+```
+
+| 检查结果 | 如何处理 |
+| --- | --- |
+| `global` | 用户级配置已生效，无需再次安装。 |
+| `local` | 当前克隆已有配置，仓库级的同名命令优先。 |
+| 未列出 `profile-privacy` | 继续手动检查，或在确认信任仓库脚本后按下方步骤启用。 |
+
+**克隆后自动启用**依赖机器上预先设置的 [Git 条件配置](https://git-scm.com/docs/git-config#_conditional_includes)。只要有一个远端地址匹配，规则就会生效。已验证的配置匹配 `kinoward/kinoward` 的 `https://github.com/`、`git@github.com:` 和 `ssh://git@github.com/` 三种地址形式，均可带或不带 `.git`。换机器或使用 SSH 别名时需重新核对。
+
+若钩子运行用户目录里的已审核副本，`git pull` 不会更新它。修改[检查脚本](../scripts/check-privacy.mjs)后，先审阅差异，再同步副本。`npm run check:privacy` 始终使用工作区脚本。
+
+要**只为当前克隆启用**检查，可执行以下命令。配置后，Git 会在提交前运行工作区脚本，原有钩子目录保持不变。
 
 ```bash
 git config --local hook.profile-privacy.command 'node scripts/check-privacy.mjs'
 git config --local hook.profile-privacy.event pre-commit
 git hook list --show-scope pre-commit
 ```
-
-[只读工作流](../.github/workflows/privacy.yml)在推送和 PR 后检查该版本并执行[隐私测试](../scripts/privacy.test.ts)。它无法阻止已推送的内容进入历史。若密钥已经公开，先撤销或轮换，再处理文件和日志。规则不能判断一段项目简介是否获准公开，仍需人工确认下方清单。
 
 ## 项目清单
 

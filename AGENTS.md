@@ -12,6 +12,7 @@
 - [scripts/](scripts/) - 暂存区隐私检查、字体下载、测试、预览和截图
 - [assets/](assets/) - 源图标和许可证在 `icons/`，生成的 SVG 在 `profile/`
 - [README.md](README.md) - 生成的个人主页，禁止手改
+- [.gitignore](.gitignore) - 排除本地缓存、预览、凭据和调研数据
 - [.github/workflows/profile.yml](.github/workflows/profile.yml) - 仅在 `main` 生成和发布主页
 - [.github/workflows/privacy.yml](.github/workflows/privacy.yml) - 分支推送和 PR 的只读隐私检查
 - [package.json](package.json)、[package-lock.json](package-lock.json) - 命令、运行环境和依赖
@@ -38,10 +39,12 @@
 
 > 触发：新增、修改、移动或删除文档
 
-先读[文档维护规范](docs/harness/maintenance.md)。历史资料只用于查证，现行规则以本文件和活动文档为准。检查脚本须手动运行，见[脚本索引](docs/harness/sensors/scripts/AGENTS.md)。
+先读[文档维护规范](docs/harness/maintenance.md)。历史资料只用于查证，现行规则以本文件和活动文档为准。文档检查脚本须手动运行，见[脚本索引](docs/harness/sensors/scripts/AGENTS.md)。
 
 ## 提交代码
 
 > 触发：每次 git commit 前
 
-暂存后执行 [隐私检查](docs/DEVELOPMENT.md#提交前的隐私检查)，确认不含本地快照、凭据或未获准披露的资料。遵循 Conventional Commits。固定格式用 `node docs/harness/sensors/scripts/dayu-format.mjs commit-message --type docs --scope profile --subject 'update the development guide'` 生成，按实际改动替换参数。
+暂存后运行 `npm run check:privacy`，确认不含本地快照、凭据或未获准披露的资料。新克隆或修改检查脚本时，参见[确认本地钩子](docs/DEVELOPMENT.md#确认本地钩子)。
+
+遵循 Conventional Commits。固定格式用 `node docs/harness/sensors/scripts/dayu-format.mjs commit-message --type docs --scope profile --subject 'update the development guide'` 生成，按实际改动替换参数。

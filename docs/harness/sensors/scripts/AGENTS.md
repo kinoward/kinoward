@@ -2,6 +2,8 @@
 
 在仓库根目录用 Bash 手动运行，未接入钩子或 CI。版本检查需要 `jq`。常用命令见[维护规范](../../maintenance.md#检查)。
 
+`audit.sh` 和 `validate.sh` 的钩子检查只覆盖 Husky。它们跳过 `pre-commit` 时，仍可按[开发说明](../../../DEVELOPMENT.md#确认本地钩子)核对 Git 具名钩子 `profile-privacy` 是否启用。
+
 ## 目录索引
 
 - [AGENTS.md](AGENTS.md) - 当前索引
