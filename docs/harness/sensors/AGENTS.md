@@ -1,9 +1,8 @@
-# docs/harness/sensors/AGENTS.md
+# 文档检查
 
-行动后的检查与反馈。
+本项目手动运行检查。自查范围见[执行规则](../guides/ai-execution.md#自检与汇报)。
 
 ## 目录索引
 
 - [AGENTS.md](AGENTS.md) - 当前索引
-- [scripts/AGENTS.md](scripts/AGENTS.md) - 诊断、验证、差异、一致性脚本
-- [reviews/AGENTS.md](reviews/AGENTS.md) - review checklist（本项目暂无）
+- [scripts/AGENTS.md](scripts/AGENTS.md) - 文档诊断、一致性、版本基线、模板差异和格式化工具

@@ -1,32 +1,33 @@
-# 每天用 GitHub Actions 重新生成主页并提交回 main
+# 每日自动更新
 
 ## 状态
 
-已接受（2026-11-28）
+已接受，2026-12-12 按[工作流](../../.github/workflows/profile.yml)核对
 
 ## 背景
 
-主页将过去 365 天的 GitHub 贡献和 Vibe Usage 用量按周并排展示。每天自动刷新同一日期窗口，项目清单和统计说明随图表同步生成。
+主页需要定期移动 365 天统计窗口，同时保留人工维护的项目简介和鸣谢顺序。[数据口径](../DEVELOPMENT.md#开发数据)由生成器统一处理。
 
 ## 决策
 
-- 每天北京时间 08:00 自动更新 `main`。手动触发（`workflow_dispatch`）时更新选定的分支，选择标签会跳过生成。
-- 推送到 `main` 时，仅[工作流](../../.github/workflows/profile.yml)的 `on.push.paths` 所列路径会触发更新。只改 `docs/` 或 `README.md` 不触发。
-- 权限只开 `contents: write`，用 `concurrency` 保证同一分支最多有一次更新正在运行。
-- GitHub 数据使用工作流默认的 `GITHUB_TOKEN` 拉取。[GitHub 数据来源](../references/research/2026-11-28-v1/github-data-sources.md)
-- Vibe Usage 的账号密钥保存在仓库 Actions Secret `VIBE_USAGE_API_KEY`，工作流在生成步骤读取。缺少密钥或用量接口报错时，本次构建失败，已发布的主页保留。本地预览和日统计口径见[开发说明](../DEVELOPMENT.md#token-用量)。
-- 只有 `assets/profile/` 或 `README.md` 有变化时，才以 `github-actions[bot]` 身份提交并推送。
-- 如果生成期间远端分支有新提交，工作流会从最新提交重装依赖、重新生成，再正常推送。生成和推送最多尝试三次，仍有冲突则本次运行失败。
+| 触发方式 | 构建分支与条件 |
+| --- | --- |
+| 定时 | 每天 UTC 00:00 计划运行，折合北京时间 08:00。默认分支为 `main`，实际启动时间可能延迟 |
+| 推送 | 仅 `main` 且变更命中 `on.push.paths`。覆盖主页配置、`src/**`、字体脚本、`assets/icons/**`、依赖清单与锁文件、工作流本身 |
+| 手动 | 更新选定的分支。选择标签时，任务条件会跳过构建 |
+
+只修改文档、README、已生成的 SVG、预览或测试脚本不会触发推送构建。工作流在所选分支安装锁定的依赖并执行 `npm run build`，单元测试和文档检查需另行运行。
+
+- GitHub 数据通过工作流的 `GITHUB_TOKEN` 读取。工作流为提交生成结果申请 `contents: write`。
+- 线上构建要求仓库 Secret `VIBE_USAGE_API_KEY`。缺少密钥或取数出错时任务失败，不会由该次运行提交缺少 Token 的页面。
+- 工作流按 Git 引用分组，避免同一分支并行写入。只有 `assets/profile/` 或 `README.md` 发生变化才提交。若远端在构建期间前进，重新基于最新提交构建，至多尝试三轮。
 
 ## 影响
 
-- 统计区间每天向前移动，因此正常更新时，`main` 每天大约多一条 `chore(profile): refresh generated profile` 机器人提交。
-- `main` 不能开"必须通过 PR 合并"的保护，否则推送会失败（见 [排障条目](../troubleshooting/ci-cd/actions-push-rejected-by-branch-protection.md)）。用户已删除 `main` 的全部分支保护。
-- 用 `GITHUB_TOKEN` 推送的提交不会再触发 workflow，不会循环运行。
-- 每天的机器人提交同时让仓库保持活动，避免 GitHub 因 60 天无活动停用定时任务（见 [DEVELOPMENT.md 已知限制](../DEVELOPMENT.md#已知限制)）。
+发布后检查 Actions 的结果。如果出现 `github-actions[bot]` 的刷新提交，先检查差异再同步本地分支。没有生成差异时，成功运行也可以没有新提交。
+
+当前方案依赖工作流有权直接写入目标分支。若收到 GH006，先查[推送被拒的排障说明](../troubleshooting/ci-cd/actions-push-rejected-by-branch-protection.md)，不要根据历史记录推断当前仓库的保护状态。
 
 ## 考虑的替代方案
 
-- **生成结果推到单独的 output 分支**：不用动 `main` 的保护，但 README 要改为引用该分支的图片，还要多写代码。未选。
-- **动态数据改成固定文字，不再自动更新**：用户了解机制后放弃了这个方案。
-- **把 Actions 加进保护规则的绕过名单**：不确定是否支持，而且仍然要改仓库设置。未选。
+单独的输出分支需要调整 README 的图片地址、发布目标和预览校验。静态快照不会随日期更新。当前保留同分支自动生成。

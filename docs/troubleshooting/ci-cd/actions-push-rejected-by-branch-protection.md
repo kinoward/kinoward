@@ -1,15 +1,16 @@
-# Actions 推送生成结果被拒：GH006 Protected branch update failed
+# Actions 推送生成结果时收到 GH006
 
 ## TL;DR
 
-每日 workflow 在 `git push` 这一步失败。原因是 `main` 开了"必须通过 PR 合并"的保护，`github-actions[bot]` 不能直接推送。处理方式是按用户的选择删掉了 `main` 的全部分支保护。
+先读推送错误里的具体规则。当前工作流会直接写入目标分支。要求所有更新经过 PR 的规则可能阻止机器人推送。
 
-**日期**: 2026-11-28
-**症状**: 第一次运行（run `46144782044`）在 Commit 步骤的 `git push` 报 `GH006: Protected branch update failed for refs/heads/main`，提示必须通过 PR 修改。仓库管理员可以绕过保护，机器人不行。
-**根因**: 初始化项目时，按用户当时的要求给 `main` 加了保护：必须走 PR、审批人数 0、PR 讨论必须解决、禁止强制推送、禁止删除分支。
-**修复**:
-- 用户确认后执行 `gh api -X DELETE repos/kinoward/kinoward/branches/main/protection`。
-- 再手动触发一次 workflow，运行成功（run `46146034201`）。
-- 同时按用户要求关闭了仓库的"合并后自动删除分支"（`delete_branch_on_merge=false`）。
+**历史案例**　2026-11-28，生成完成后，推送被要求通过 PR 的规则拒绝。当时经授权调整仓库规则后，手动重跑成功。当前仓库设置需按实际环境核查。
 
-**预防**: 以后如果要恢复 `main` 的保护，生成结果就不能直接推 `main`，比如改推到单独的 output 分支，并让 README 引用该分支的图片。否则每日更新会再次失败。背景见 [每日自动更新](../../design-docs/daily-actions-regeneration.md)。
+## 核查与处理
+
+1. 确认失败发生在 `git push`。缺少密钥、接口报错或字体下载失败应按各自的构建日志排查。
+2. 对照[每日自动更新](../../design-docs/daily-actions-regeneration.md)，检查目标分支、实际生效的写权限和分支规则。管理员可以写入不代表工作流也有权限。
+3. 若直接推送与保护规则冲突，先与仓库所有者确认允许的发布路径，再调整。保留强制 PR 时需要另行设计发布流程。
+4. 处理后核对任务结果和目标分支。如果生成结果没有差异，不会产生新提交。
+
+排障不需要删除整套分支保护。权限和仓库规则变更须有明确授权。

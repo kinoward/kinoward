@@ -1,8 +1,8 @@
-# docs/troubleshooting/ci-cd/AGENTS.md
+# GitHub Actions 排障
 
-GitHub Actions 自动更新流程相关的排障条目。
+工作流触发与提交行为见[每日自动更新](../../design-docs/daily-actions-regeneration.md)。
 
 ## 目录索引
 
 - [AGENTS.md](AGENTS.md) - 当前索引
-- [actions-push-rejected-by-branch-protection.md](actions-push-rejected-by-branch-protection.md) - 分支保护导致 Actions 推送被拒（GH006）
+- [actions-push-rejected-by-branch-protection.md](actions-push-rejected-by-branch-protection.md) - GH006 的判断与处理边界

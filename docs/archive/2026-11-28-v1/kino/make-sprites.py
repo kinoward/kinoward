@@ -1,19 +1,15 @@
-"""One-off asset prep: turns the 8 transparent Kino frames into palette PNG sprites.
+"""Archived sprite preparation for the original eight transparent frames.
 
-Requires Pillow. Run from the repo root:
-    python3 scripts/make-sprites.py
-Reads  assets/kino/generated/frames/frame-01.png … frame-08.png (1536×1024, RGBA)
-Writes assets/kino/sprite-hero.png  8 frames × 880 px wide (hero, 2× density)
-       assets/kino/sprite-mini.png  8 frames × 320 px wide (footer)
-       assets/kino/still.png        frame 1 at 1000 px wide (profile board)
+Requires Pillow. Input frames and the three output PNGs are beside this script.
+Run in a copy of this directory to keep the archived PNGs intact.
 """
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent.parent
-FRAMES = sorted((ROOT / 'assets/kino/generated/frames').glob('frame-*.png'))
+ROOT = Path(__file__).resolve().parent
+FRAMES = sorted(ROOT.glob('frame-*.png'))
 CROP = (28, 12, 1508, 1016)  # rider + bike bounding box with a small margin
-OUT = ROOT / 'assets/kino'
+OUT = ROOT
 
 
 def palette_png(img: Image.Image, path: Path) -> None:
