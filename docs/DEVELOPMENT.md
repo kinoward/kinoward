@@ -47,7 +47,11 @@ GitHub 总数来自贡献日历，活跃天数按贡献大于零的日期计算�
 
 ## 特别鸣谢
 
-`profile.config.ts` 保存三句鸣谢，`src/icons.ts` 控制名称和顺序。图标 ID 对应 `assets/icons/<id>.png`，资产来源及许可证见[图标说明](../assets/icons/NOTICE.txt)。换图时保留透明圆角和一致的留白。AI 三组图标由生成器嵌入 SVG，下方混排区直接引用 PNG。
+`profile.config.ts` 保存三句鸣谢，`src/icons.ts` 控制名称和顺序。素材来源及许可证见[图标说明](../assets/icons/NOTICE.txt)。
+
+- 新图标放在 `assets/icons/<id>.svg`，使用 128 × 128 的正方形画布。保留圆角和留白，给渐变、蒙版等内部 ID 加上图标名前缀，避免合并后冲突。仅使用自包含、无脚本的 SVG。
+- 三组 AI 图标嵌入各自的主题图。混排图标由 `src/sections/thanks.ts` 合成共用的 `assets/profile/tools.svg`。只有位图来源或矢量文件更大的图标，保留 128 × 128 PNG，并在同一文件的 `bitmaps` 中登记。生成时内嵌这些图片。
+- 预览时检查图标顺序、悬停标题和换行。浏览器的网络面板应只下载一份 `tools.svg`，不应单独请求源图标。
 
 ## 角色素材
 
@@ -57,4 +61,4 @@ GitHub 总数来自贡献日历，活跃天数按贡献大于零的日期计算�
 
 - GitHub README 不执行自定义脚本。页面使用原生统计说明和图片标题，不支持本地原型的联动悬停、键盘选周和手动主题按钮。
 - 仓库图片有缓存，推送后可能需要几分钟才能看到新图。[SVG 作为图片时的限制](references/research/2026-11-28-v1/svg-as-image-limits.md)
-- 公开仓库连续 60 天没有活动时，GitHub 可能停用定时任务。当前截图验证使用 Chrome。
+- 公开仓库连续 60 天没有活动时，GitHub 可能停用定时任务。截图脚本使用 Chrome，混排图标也在 macOS WebKit 中验证过。
