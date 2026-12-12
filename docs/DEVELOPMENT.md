@@ -50,7 +50,7 @@ GitHub 总数来自贡献日历，活跃天数按贡献大于零的日期计算�
 `profile.config.ts` 保存三句鸣谢，`src/icons.ts` 控制名称和顺序。素材来源及许可证见[图标说明](../assets/icons/NOTICE.txt)。
 
 - 新图标放在 `assets/icons/<id>.svg`，使用 128 × 128 的正方形画布。保留圆角和留白，给渐变、蒙版等内部 ID 加上图标名前缀，避免合并后冲突。仅使用自包含、无脚本的 SVG。
-- 三组 AI 图标嵌入各自的主题图。混排图标由 `src/sections/thanks.ts` 合成共用的 `assets/profile/tools.svg`。只有位图来源或矢量文件更大的图标，保留 128 × 128 PNG，并在同一文件的 `bitmaps` 中登记。生成时内嵌这些图片。
+- 三组 AI 图标嵌入各自的主题图。混排图标由 `src/sections/thanks.ts` 合成共用的 `assets/profile/tools.svg`。所有图标均使用矢量图形，不嵌入位图。可用 `node --test scripts/profile.test.ts` 校验图标源文件和图集引用。
 - 预览时检查图标顺序、悬停标题和换行。浏览器的网络面板应只下载一份 `tools.svg`，不应单独请求源图标。
 
 ## 角色素材
