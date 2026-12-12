@@ -10,13 +10,14 @@ on:
       - profile.config.ts
       - src/**
       - scripts/fetch-fonts.ts
+      - scripts/check-privacy.mjs
       - assets/icons/**
       - package.json
       - package-lock.json
       - .github/workflows/profile.yml
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: profile-${{ github.ref }}
@@ -24,63 +25,101 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref_type == 'branch'
+    if: github.ref == 'refs/heads/main'
+    environment: profile
     runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.bundle.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.ref }}
-
-      - uses: actions/setup-node@v7
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
 
-      - name: Restore fonts
-        id: fonts
-        uses: actions/cache/restore@v6
+      - name: Check sources before reading usage data
+        run: node scripts/check-privacy.mjs
+
+      - name: Fetch the aggregate snapshot without npm dependencies
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VIBE_USAGE_API_KEY: ${{ secrets.PROFILE_VIBE_USAGE_API_KEY }}
+        run: |
+          : "${VIBE_USAGE_API_KEY:?Set PROFILE_VIBE_USAGE_API_KEY in the profile environment}"
+          node src/snapshot.ts
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/fonts
           key: fonts-${{ hashFiles('scripts/fetch-fonts.ts') }}
 
-      - name: Generate and publish from the latest branch revision
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VIBE_USAGE_API_KEY: ${{ secrets.VIBE_USAGE_API_KEY }}
+      - name: Build, test and scan the public files
+        id: render
         run: |
-          : "${VIBE_USAGE_API_KEY:?Set the VIBE_USAGE_API_KEY repository secret}"
+          npm ci --ignore-scripts
+          npm run build:offline
+          git add -f -A -- README.md assets/profile
+          node scripts/check-privacy.mjs
+          node --test scripts/profile.test.ts
+          if ! git diff --cached --quiet; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: bundle
+        if: steps.render.outputs.changed == 'true'
+        with:
+          name: profile-${{ github.run_attempt }}
+          path: |
+            README.md
+            assets/profile/*.svg
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.artifact != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/profile
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Publish only the checked README and SVGs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cached_fonts=$(git rev-parse HEAD:scripts/fetch-fonts.ts)
-          git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          git config credential.helper '!gh auth git-credential'
+          bundle="$RUNNER_TEMP/profile"
           for attempt in 1 2 3; do
+            git fetch --no-tags --depth=1 origin refs/heads/main
             base=$(git rev-parse FETCH_HEAD)
+            if ! git diff --quiet "$GITHUB_SHA" "$base" -- . ':!docs/' ':!AGENTS.md' ':!CLAUDE.md'; then
+              echo 'Profile inputs or outputs changed since this build. Discarding the outdated result.'
+              exit 0
+            fi
             git checkout --detach --force "$base"
-            font_source=$(git rev-parse HEAD:scripts/fetch-fonts.ts)
-            if [[ "$font_source" != "$cached_fonts" ]]; then
-              rm -rf .cache/fonts
-              cached_fonts=$font_source
-            fi
-            npm ci
-            npm run build
-            git add -A -- assets/profile README.md
-            if git diff --cached --quiet; then
-              status_if_current=0
-            else
-              git commit -m "chore(profile): refresh generated profile"
-              if git push origin "HEAD:$GITHUB_REF"; then exit 0; fi
-              status_if_current=1
-            fi
-            git fetch --no-tags --depth=1 origin "$GITHUB_REF"
-            if [[ $(git rev-parse FETCH_HEAD) == "$base" ]]; then exit "$status_if_current"; fi
-            echo "The branch moved during build $attempt."
+            git rm -qr -- assets/profile
+            mkdir -p assets/profile
+            install -m 644 "$bundle/README.md" README.md
+            install -m 644 "$bundle"/assets/profile/*.svg assets/profile/
+            git add -A -- README.md assets/profile
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "chore(profile): refresh generated profile"
+            if git push origin HEAD:refs/heads/main; then exit 0; fi
+            git fetch --no-tags --depth=1 origin refs/heads/main
+            if [[ $(git rev-parse FETCH_HEAD) == "$base" ]]; then exit 1; fi
+            echo "The branch moved during publish attempt $attempt."
           done
-          echo "The branch moved during all three builds." >&2
           exit 1
-
-      - name: Save fonts used by the published revision
-        if: steps.fonts.outputs.cache-matched-key != format('fonts-{0}', hashFiles('scripts/fetch-fonts.ts'))
-        uses: actions/cache/save@v6
-        with:
-          path: .cache/fonts
-          key: fonts-${{ hashFiles('scripts/fetch-fonts.ts') }}
