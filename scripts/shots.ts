@@ -79,7 +79,7 @@ async function shoot(page: string) {
       const h = Math.ceil(cssContentSize.height);
       const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: 900, height: h, scale: 1 } });
       const file = join(ROOT, 'preview', `${page}-${delay}ms.png`);
-      writeFileSync(file, Buffer.from(shot.data, 'base64'));
+      writeFileSync(file, Buffer.from(shot.data, 'base64'), { mode: 0o600 });
       console.log(`${file} (${h}px tall)`);
     }
   } finally {

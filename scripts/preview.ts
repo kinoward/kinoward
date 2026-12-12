@@ -1,7 +1,7 @@
 // Renders README.md through GitHub's own Markdown API (same sanitizer as the profile page), then writes
 // preview/dark.html and preview/light.html that mimic the profile column in each theme.
 //   GITHUB_TOKEN=… node scripts/preview.ts
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import config, { profileAssets } from '../profile.config.ts';
 
@@ -15,7 +15,7 @@ const res = await fetch('https://api.github.com/markdown', {
   headers: { authorization: `bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'profile-generator' },
   body: JSON.stringify({ text, mode: 'gfm', context: `${config.login}/${config.login}` }),
 });
-if (!res.ok) throw new Error(`Markdown API → HTTP ${res.status}: ${await res.text()}`);
+if (!res.ok) throw new Error(`Markdown API → HTTP ${res.status}`);
 const html = await res.text();
 // GitHub resolves these fragment links on the live page. Match its sanitized IDs in the static preview.
 const linkedHtml = html.replace(/ href="#([^"]+)"/g, (href, id) =>
@@ -26,7 +26,9 @@ const THEMES = {
   light: { bg: '#ffffff', fg: '#1f2328', border: '#d1d9e0', link: '#0969da' },
 };
 
-await mkdir(join(ROOT, 'preview'), { recursive: true });
+const preview = join(ROOT, 'preview');
+await mkdir(preview, { recursive: true, mode: 0o700 });
+await chmod(preview, 0o700);
 for (const [mode, t] of Object.entries(THEMES)) {
   // Force the preview theme without losing the narrow-screen sources.
   const body = linkedHtml
@@ -57,7 +59,7 @@ body{margin:0;background:${t.bg};color:${t.fg};font:14px/1.5 -apple-system,Blink
 .markdown-body hr{border:none;border-top:1px solid ${t.border};margin:24px 0}
 @media(max-width:680px){.box{padding:15px;margin:0}}
 </style></head><body><div class="box"><article class="markdown-body">${body}</article></div></body></html>`;
-  await writeFile(join(ROOT, 'preview', `${mode}.html`), page);
+  await writeFile(join(preview, `${mode}.html`), page, { mode: 0o600 });
 }
 const pictures = (html.match(/<picture>/g) ?? []).length;
 const linked = (html.match(/<li><a href="https:\/\/github\.com\//g) ?? []).length;
