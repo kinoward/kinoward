@@ -6,9 +6,7 @@
 
 ## 背景
 
-主页展示加入 GitHub 的天数、活跃和归档公开仓库数、Stars、关注者，以及过去一年的 GitHub 贡献和 Vibe Usage 日历。每日构建用同一日期窗口更新两张年历，每张各输出深浅两版完整 SVG，并同步 README 中的图片说明。
-
-用户一度不想要"每天生成新图"。后来了解到 songquanpeng 的主页用的是同一套机制（统计卡每天更新、项目表每周更新），最终选择保留每天自动更新。
+主页将过去 365 天的 GitHub 贡献和 Vibe Usage 用量按周并排展示。每天自动刷新同一日期窗口，项目清单和统计说明随图表同步生成。
 
 ## 决策
 
@@ -22,7 +20,7 @@
 
 ## 影响
 
-- 加入 GitHub 的天数每天递增，因此正常更新时，`main` 每天大约多一条 `chore(profile): refresh generated profile` 机器人提交。
+- 统计区间每天向前移动，因此正常更新时，`main` 每天大约多一条 `chore(profile): refresh generated profile` 机器人提交。
 - `main` 不能开"必须通过 PR 合并"的保护，否则推送会失败（见 [排障条目](../troubleshooting/ci-cd/actions-push-rejected-by-branch-protection.md)）。用户已删除 `main` 的全部分支保护。
 - 用 `GITHUB_TOKEN` 推送的提交不会再触发 workflow，不会循环运行。
 - 每天的机器人提交同时让仓库保持活动，避免 GitHub 因 60 天无活动停用定时任务（见 [DEVELOPMENT.md 已知限制](../DEVELOPMENT.md#已知限制)）。

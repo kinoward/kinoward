@@ -1,19 +1,13 @@
 # 项目状态快照
 
-> 更新于 2026-11-29。只写当前阶段和下一步；历史记录看 git log，决策看 `docs/design-docs/`。
+> 更新于 2026-12-12。历史记录看 git log，决策看 `docs/design-docs/`。
 
 ## 当前状态
 
-- 阶段：已上线，日常维护。主页每天由 GitHub Actions 自动更新（[每日自动更新](../design-docs/daily-actions-regeneration.md)）。
-- 里程碑：不发版本号；当前目标是主页稳定自动更新。
-- 内容：联系区已配置侧栏公开邮箱，仓库指标与 Token 日历补充统计说明，现有作品说明统一为中文。
-- 进行中：无。
-
-## 风险
-
-- 角色素材参考原作官方形象重画，版权归原作方（见 [DEVELOPMENT.md](../DEVELOPMENT.md#角色素材)）。
-- 定时任务停用、只验证过 Chrome 等技术限制见 [DEVELOPMENT.md](../DEVELOPMENT.md#已知限制)。
+- 个人主页采用[新版设计](design-direction.md)，按用途展示公开项目和获准公开简介的私有项目。
+- GitHub Actions [每天更新](../design-docs/daily-actions-regeneration.md)公开仓库、贡献和 AI Token 统计。私有项目清单及带日期的汇总由本人维护。
+- 项目处于日常维护阶段，不单独发布版本号。
 
 ## 下一步
 
-- 无新增待办；暂不做的事见 [设计方向](design-direction.md#暂不做)。
+维护[项目清单](../DEVELOPMENT.md#项目清单)时，逐项确认可以公开的内容。更新前用深浅主题预览检查图表、锁标记和仓库链接。

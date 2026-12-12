@@ -12,10 +12,10 @@
 - [AGENTS.md](AGENTS.md) - 当前索引
 - [CLAUDE.md](CLAUDE.md) - 只含 `@AGENTS.md`
 - [docs/AGENTS.md](docs/AGENTS.md) - 文档：开发说明、治理规则、设计决策、排障、调研、项目状态
-- `profile.config.ts` - 主页文案、仓库中文说明和技术栈标签
-- `src/` - 生成器源码（数据拉取、各区块 SVG、字体子集、README 输出）
-- `scripts/` - 字体下载、精灵图、预览与截图脚本
-- `assets/` - 角色素材（`kino/`）与生成的主页图片（`profile/`）
+- `profile.config.ts` - 自我介绍、分组项目清单、私有项目汇总和鸣谢文案
+- `src/` - 生成器源码（数据拉取、图标顺序、图表、字体子集、README 输出）
+- `scripts/` - 字体下载、项目与周统计测试、预览、截图及旧版精灵图脚本
+- `assets/` - 鸣谢图标及来源（`icons/`）、生成的主页图片（`profile/`）与旧版角色素材（`kino/`）
 - `README.md` - 生成的 GitHub 主页内容，不要手改
 - `.github/workflows/profile.yml` - 每天自动重新生成主页
 - `VERSION`、`CHANGELOG.md` - 版本基线，仅供 `validate.sh` 校验，见 [文档体系部署范围](docs/design-docs/docs-only-harness.md)
