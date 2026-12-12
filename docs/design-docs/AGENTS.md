@@ -6,6 +6,6 @@
 
 - [AGENTS.md](AGENTS.md) - 当前索引
 - [decision-template.md](decision-template.md) - 决策文档模板
-- [svg-picture-profile.md](svg-picture-profile.md) - 原生项目列表、深浅主题与窄屏自包含 SVG
+- [svg-picture-profile.md](svg-picture-profile.md) - 原生项目列表、主题图片、直连和共享图集
 - [daily-actions-regeneration.md](daily-actions-regeneration.md) - 每日更新 GitHub 与 Vibe Usage 数据的触发条件、凭据和提交行为
 - [docs-only-harness.md](docs-only-harness.md) - 只部署大禹治库的文档体系，没有提交钩子和 `.gitignore` 管理
