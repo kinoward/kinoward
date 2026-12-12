@@ -100,4 +100,7 @@ const config = {
   },
 };
 
+// Direct URLs skip the per-image redirect from github.com, including on cache hits.
+export const profileAssets = `https://raw.githubusercontent.com/${config.login}/${config.login}/main/assets/profile`;
+
 export default config;

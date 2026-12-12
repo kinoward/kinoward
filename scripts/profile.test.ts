@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { profileAssets } from '../profile.config.ts';
 import { projectCounts, projectGroups, projectList } from '../src/sections/projects.ts';
 import { assistants, featured, models, tools } from '../src/icons.ts';
 import { toolGrid, toolSprite } from '../src/sections/thanks.ts';
@@ -53,7 +54,7 @@ test('tool icons share one SVG with a distinct view and title for each icon', ()
   const images = [...toolGrid().matchAll(/<img src="([^"]+)" alt="([^"]+)" title="([^"]+)"/g)];
   const views = [...sprite.matchAll(/<view id="([^"]+)" viewBox="([^"]+)"\/>/g)];
   assert.deepEqual(images.map(([, src, alt, title]) => [src, alt, title]),
-    tools.map(([id, name]) => [`assets/profile/tools.svg#${id}`, name, name]));
+    tools.map(([id, name]) => [`${profileAssets}/tools.svg#${id}`, name, name]));
   assert.deepEqual(views.map(view => view[1]), tools.map(([id]) => id));
   assert.equal(new Set(views.map(view => view[2])).size, tools.length);
   const ids = [...sprite.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
@@ -67,4 +68,14 @@ test('every acknowledgment icon is a standalone vector with no raster content', 
     assert.match(svg, /^<svg\b[^>]*viewBox="0 0 128 128"/, id);
     assert.doesNotMatch(svg, /<image\b|<feImage\b|data:image|<foreignObject|<script|href="(?!#)/i, id);
   }
+});
+
+test('README images use direct main URLs for every generated SVG variant', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const files = readdirSync(new URL('../assets/profile/', import.meta.url)).filter(name => name.endsWith('.svg'));
+  const urls = [...readme.matchAll(/<[^>]+? (?:src|srcset)="([^"]+)"/g)].map(match => match[1].split('#')[0]);
+  assert.deepEqual(new Set(urls), new Set(files.map(name =>
+    `https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/${name}`
+  )));
+  assert(readme.includes(toolGrid()));
 });

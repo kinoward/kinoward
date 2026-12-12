@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, renameSync, rmdirSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import config from '../profile.config.ts';
+import config, { profileAssets } from '../profile.config.ts';
 import { fetchFonts } from '../scripts/fetch-fonts.ts';
 import { fetchData, type ProfileData } from './data.ts';
 import { countLabel, projectGroups, projectList, renderCounts } from './sections/projects.ts';
@@ -18,7 +18,6 @@ const OUT = join(ROOT, 'assets', 'profile');
 const CACHE_DIR = join(ROOT, '.cache');
 const CACHE = join(CACHE_DIR, 'data.json');
 const PUBLISH_LOCK = join(CACHE_DIR, 'profile-publish.lock');
-const REL = 'assets/profile';
 
 async function loadData(stage: string): Promise<ProfileData> {
   if (process.argv.includes('--offline')) {
@@ -60,10 +59,10 @@ async function renderProfile(stage: string) {
         const file = `${name}${narrow ? '-mobile' : ''}-${mode}.svg`;
         await writeFile(join(imagesDir, file), await render(mode, narrow));
         const media = (narrow ? '(max-width: 680px) and ' : '') + `(prefers-color-scheme: ${mode})`;
-        sources.push(`<source media="${media}" srcset="${REL}/${file}">`);
+        sources.push(`<source media="${media}" srcset="${profileAssets}/${file}">`);
       }
     }
-    return `<picture>${sources.join('')}<img alt="${esc(alt)}" src="${REL}/${name}-light.svg" ${attrs}></picture>`;
+    return `<picture>${sources.join('')}<img alt="${esc(alt)}" src="${profileAssets}/${name}-light.svg" ${attrs}></picture>`;
   }
 
   const mark = await picture('kino', '', monogram, 'width="28" height="28" align="absmiddle"');
