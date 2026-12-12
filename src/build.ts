@@ -9,7 +9,7 @@ import { fetchFonts } from '../scripts/fetch-fonts.ts';
 import { fetchData, type ProfileData } from './data.ts';
 import { countLabel, projectGroups, projectList, renderCounts } from './sections/projects.ts';
 import { chartSummary, notes, renderActivity } from './sections/telemetry.ts';
-import { labels, renderThanks, toolGrid } from './sections/thanks.ts';
+import { labels, renderThanks, toolGrid, toolSprite } from './sections/thanks.ts';
 import { esc } from './svg.ts';
 import { MODES, PALETTES, type Mode } from './theme.ts';
 
@@ -75,6 +75,8 @@ async function renderProfile(stage: string) {
     const art = await picture(row, labels[row], (mode, narrow) => renderThanks(row, mode, narrow), 'width="100%"', true);
     thanks.push(`<p align="center">${art}<br>${esc(config.thanks[row])}</p>`);
   }
+
+  await writeFile(join(imagesDir, 'tools.svg'), toolSprite());
 
   const readme = `<!-- 本文件由 \`npm run build\` 自动生成。要改内容请编辑 profile.config.ts 或 src/ 下的模板，不要直接改这里。 -->
 <h2>${mark} 你好，我是 ${esc(config.name)} 👋</h2>

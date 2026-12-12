@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assistants, featured, models, tools } from '../icons.ts';
 import { measure } from '../fonts.ts';
@@ -10,9 +11,18 @@ export const labels = {
   models: models.map(([, , full]) => full).join('，'),
 };
 
+const TILE = 128;
+const ICONS = join(import.meta.dirname, '../../assets/icons');
+// These logos either only have a bitmap source or are smaller as a bitmap at this size.
+const bitmaps = new Set(['lingbot-world', 'iterm2', 'vibe-usage', 'zustand', 'pillow', 'vuepress', 'auth-js', 'imagemagick']);
+
 function icon(id: string, x: number, y: number, size: number) {
-  const url = dataUri(join(import.meta.dirname, '../../assets/icons', id + '.png'), 'image/png');
-  return `<image href="${url}" x="${x}" y="${y}" width="${size}" height="${size}"/>`;
+  if (bitmaps.has(id)) {
+    const url = dataUri(join(ICONS, id + '.png'), 'image/png');
+    return `<image href="${url}" x="${x}" y="${y}" width="${size}" height="${size}"/>`;
+  }
+  const svg = readFileSync(join(ICONS, id + '.svg'), 'utf8').trim();
+  return `<g transform="translate(${x} ${y}) scale(${size / TILE})">${svg}</g>`;
 }
 
 export async function renderThanks(row: keyof typeof labels, mode: Mode, narrow: boolean) {
@@ -47,9 +57,23 @@ export async function renderThanks(row: keyof typeof labels, mode: Mode, narrow:
   }).join(''));
 }
 
-// Keep separate image titles and let GitHub wrap the icons to the available column width.
+// A square intrinsic size keeps GitHub's height:auto rule from stretching each view.
+export function toolSprite() {
+  const columns = Math.ceil(Math.sqrt(tools.length));
+  const side = columns * TILE;
+  const cells = tools.map(([id], i) => {
+    const x = (i % columns) * TILE;
+    const y = Math.floor(i / columns) * TILE;
+    return `<view id="${id}" viewBox="${x} ${y} ${TILE} ${TILE}"/>${icon(id, x, y, TILE)}`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}" viewBox="0 0 ${side} ${side}">
+${cells.join('\n')}
+</svg>\n`;
+}
+
+// The browser fetches one file. Each fragment selects one tile, retaining native wrapping and titles.
 export function toolGrid() {
   return '<p align="center">\n' + tools.map(([id, name]) =>
-    `<img src="assets/icons/${id}.png" alt="${esc(name)}" title="${esc(name)}" width="48" height="48">`
+    `<img src="assets/profile/tools.svg#${id}" alt="${esc(name)}" title="${esc(name)}" width="48" height="48">`
   ).join('') + '\n</p>';
 }
