@@ -9,10 +9,11 @@
 - [docs/AGENTS.md](docs/AGENTS.md) - 开发、设计、排障、维护和历史归档
 - [profile.config.ts](profile.config.ts) - 账号、文案、项目分组、私有项目汇总和图片地址
 - [src/](src/) - 数据读取、图标顺序、SVG 和 README 生成器
-- [scripts/](scripts/) - 字体下载、测试、预览和截图
+- [scripts/](scripts/) - 暂存区隐私检查、字体下载、测试、预览和截图
 - [assets/](assets/) - 源图标和许可证在 `icons/`，生成的 SVG 在 `profile/`
 - [README.md](README.md) - 生成的个人主页，禁止手改
-- [.github/workflows/profile.yml](.github/workflows/profile.yml) - 主页自动更新
+- [.github/workflows/profile.yml](.github/workflows/profile.yml) - 仅在 `main` 生成和发布主页
+- [.github/workflows/privacy.yml](.github/workflows/privacy.yml) - 分支推送和 PR 的只读隐私检查
 - [package.json](package.json)、[package-lock.json](package-lock.json) - 命令、运行环境和依赖
 - [VERSION](VERSION)、[CHANGELOG.md](CHANGELOG.md) - 文档检查使用的版本基线，见[部署范围](docs/design-docs/docs-only-harness.md)
 
@@ -43,4 +44,4 @@
 
 > 触发：每次 git commit 前
 
-遵循 Conventional Commits。固定格式用 `node docs/harness/sensors/scripts/dayu-format.mjs commit-message --type docs --scope profile --subject 'update the development guide'` 生成，按实际改动替换参数。项目没有提交信息钩子。
+暂存后执行 [隐私检查](docs/DEVELOPMENT.md#提交前的隐私检查)，确认不含本地快照、凭据或未获准披露的资料。遵循 Conventional Commits。固定格式用 `node docs/harness/sensors/scripts/dayu-format.mjs commit-message --type docs --scope profile --subject 'update the development guide'` 生成，按实际改动替换参数。
