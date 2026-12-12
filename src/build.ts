@@ -7,15 +7,11 @@ import { join } from 'node:path';
 import config from '../profile.config.ts';
 import { fetchFonts } from '../scripts/fetch-fonts.ts';
 import { fetchData, type ProfileData } from './data.ts';
-import { button } from './sections/buttons.ts';
-import { contact } from './sections/contact.ts';
-import { hero } from './sections/hero.ts';
-import { projectRow, projectRows, projectsHead } from './sections/projects.ts';
-import { stats, statsSummary } from './sections/stats.ts';
-import { tags, tagsSummary } from './sections/tags.ts';
-import { calendars, calendarSummary, renderCalendar } from './sections/telemetry.ts';
+import { countLabel, projectGroups, projectList, renderCounts } from './sections/projects.ts';
+import { chartSummary, notes, renderActivity } from './sections/telemetry.ts';
+import { labels, renderThanks, toolGrid } from './sections/thanks.ts';
 import { esc } from './svg.ts';
-import { MODES, type Mode } from './theme.ts';
+import { MODES, PALETTES, type Mode } from './theme.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const OUT = join(ROOT, 'assets', 'profile');
@@ -27,7 +23,7 @@ const REL = 'assets/profile';
 async function loadData(stage: string): Promise<ProfileData> {
   if (process.argv.includes('--offline')) {
     const data = JSON.parse(await readFile(CACHE, 'utf8'));
-    if (!data.contributions) throw new Error('当前缓存缺少年度贡献日历。请先联网运行 npm run build 刷新数据。');
+    if (data.contributions?.commits === undefined) throw new Error('旧版缓存缺少分类统计，请先联网运行 npm run build。');
     return data;
   }
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
@@ -39,85 +35,70 @@ async function loadData(stage: string): Promise<ProfileData> {
   return data;
 }
 
-type Renderer = (mode: Mode) => Promise<string>;
-
-function picture(name: string, alt: string, width = '100%') {
-  return `<picture><source media="(prefers-color-scheme: dark)" srcset="${REL}/${name}-dark.svg"><source media="(prefers-color-scheme: light)" srcset="${REL}/${name}-light.svg"><img alt="${esc(alt)}" src="${REL}/${name}-light.svg" width="${width}"></picture>`;
+function monogram(mode: Mode) {
+  const p = PALETTES[mode];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="11" fill="${p.ink}"/>
+  <path d="M11 10v28m1-13 15-15M14 23l12 14 11-11" fill="none" stroke="${p.background}" stroke-width="4.4" stroke-linejoin="round"/>
+  <path d="M23 22l6 6 9-10" fill="none" stroke="${p.shine}" stroke-width="4.4"/>
+</svg>\n`;
 }
 
 async function renderProfile(stage: string) {
-  await fetchFonts();
   const data = await loadData(stage);
-  const rows = projectRows(data);
-  const charts = calendars(data);
-
-  const images: Record<string, Renderer> = {
-    hero: (m) => hero(m, data),
-    'btn-projects': (m) => button(m, '查看作品', 'primary', true),
-    'btn-contact': (m) => button(m, '联系我', 'ghost', false),
-    stats: (m) => stats(m, data),
-    'projects-head': (m) => projectsHead(m, rows.length),
-    ...Object.fromEntries(rows.map((row, i) => [`project-${String(i + 1).padStart(2, '0')}`, (m: Mode) => projectRow(m, row)])),
-    ...Object.fromEntries(charts.map(chart => [`${chart.name}-calendar`, (m: Mode) => renderCalendar(m, chart)])),
-    contact: (m) => contact(m, data),
-    tags: (m) => tags(m, data),
-    ...Object.fromEntries(config.contact.links.map((l, i) => [`link-${i + 1}`, (m: Mode) => button(m, l.label, i ? 'ghost' : 'primary', !i)])),
-  };
-
+  await fetchFonts();
+  const groups = projectGroups(data.repos);
   const imagesDir = join(stage, 'profile');
   await mkdir(imagesDir);
-  let total = 0;
-  for (const [name, render] of Object.entries(images)) {
-    for (const mode of MODES) {
-      const file = join(imagesDir, `${name}-${mode}.svg`);
-      const svg = await render(mode);
-      await writeFile(file, svg);
-      const size = Buffer.byteLength(svg);
-      total += size;
-      if (mode === 'dark') console.log(`${name.padEnd(14)} ${(size / 1024).toFixed(0).padStart(4)} KB`);
-    }
-  }
-  console.log(`total (both themes) ${(total / 1024).toFixed(0)} KB`);
 
-  const projectLinks = rows
-    .map((row, i) => {
-      const href = `https://github.com/${config.login}/${row.repo}`;
-      const label = [row.zh, row.repo, row.desc, `★ ${row.stars}`].filter(Boolean).join(' · ');
-      const image = picture(`project-${String(i + 1).padStart(2, '0')}`, label);
-      return `<a href="${esc(href)}" title="${esc(label)}">${image}</a>`;
-    })
-    .join('\n');
-  const contactLinks = config.contact.links.length
-    ? `\n<p align="center">${config.contact.links.map((l, i) => `<a href="${esc(l.href)}">${picture(`link-${i + 1}`, l.label, '200')}</a>`).join('&nbsp;&nbsp;')}</p>\n`
-    : '';
+  // Generate only the variants actually referenced in the README.
+  async function picture(name: string, alt: string, render: (mode: Mode, narrow: boolean) => string | Promise<string>,
+                         attrs = 'width="100%"', responsive = false) {
+    const sources: string[] = [];
+    for (const narrow of responsive ? [true, false] : [false]) {
+      for (const mode of MODES) {
+        const file = `${name}${narrow ? '-mobile' : ''}-${mode}.svg`;
+        await writeFile(join(imagesDir, file), await render(mode, narrow));
+        const media = (narrow ? '(max-width: 680px) and ' : '') + `(prefers-color-scheme: ${mode})`;
+        sources.push(`<source media="${media}" srcset="${REL}/${file}">`);
+      }
+    }
+    return `<picture>${sources.join('')}<img alt="${esc(alt)}" src="${REL}/${name}-light.svg" ${attrs}></picture>`;
+  }
+
+  const mark = await picture('kino', '', monogram, 'width="28" height="28" align="absmiddle"');
+  const activity = await picture('activity', chartSummary(data), (mode, narrow) => renderActivity(mode, data, narrow),
+    data.tokenUsage ? 'width="100%"' : 'width="413"', true);
+  const counts = await picture('counts', countLabel(groups), mode => renderCounts(mode, groups), 'align="right" width="150"');
+  const thanks = [];
+  for (const row of Object.keys(labels) as (keyof typeof labels)[]) {
+    const art = await picture(row, labels[row], (mode, narrow) => renderThanks(row, mode, narrow), 'width="100%"', true);
+    thanks.push(`<p align="center">${art}<br>${esc(config.thanks[row])}</p>`);
+  }
 
   const readme = `<!-- 本文件由 \`npm run build\` 自动生成。要改内容请编辑 profile.config.ts 或 src/ 下的模板，不要直接改这里。 -->
-<div align="center">
+<h2>${mark} 你好，我是 ${esc(config.name)} 👋</h2>
 
-${picture('hero', `${config.name} — ${config.role}`)}
+${config.intro.join('\n\n')}
 
-<a href="#projects">${picture('btn-projects', '查看作品', '200')}</a>&nbsp;&nbsp;<a href="#contact">${picture('btn-contact', '联系我', '200')}</a>
+${activity}
 
-${picture('stats', statsSummary(data))}
+${notes(data)}
 
-</div>
+<h2>${counts}我做的项目</h2>
 
-<a id="projects"></a>
+${projectList(groups)}
 
-${picture('projects-head', '我做的东西：项目清单')}
-${projectLinks}
+<h2 align="center">特别鸣谢</h2>
 
-${charts.map(chart => picture(`${chart.name}-calendar`, calendarSummary(chart))).join('\n\n')}
+${thanks.join('\n\n')}
 
-<a id="contact"></a>
+---
 
-${picture('contact', config.contact.headline)}
-${contactLinks}
-
-${picture('tags', tagsSummary(data))}
+${toolGrid()}
 `;
   await writeFile(join(stage, 'README.md'), readme);
-  return `${rows.length} projects · data from ${data.generatedAt}`;
+  return `${countLabel(groups)} · data from ${data.generatedAt}`;
 }
 
 function publish(stage: string, previous: string) {

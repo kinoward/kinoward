@@ -1,121 +1,134 @@
-import type { Day, ProfileData } from '../data.ts';
+import { siGithub } from 'simple-icons';
+import config from '../../profile.config.ts';
+import type { ProfileData } from '../data.ts';
 import { measure } from '../fonts.ts';
-import { Doc, r } from '../svg.ts';
+import { Doc, esc, r } from '../svg.ts';
 import { PALETTES, type Mode } from '../theme.ts';
-import { withHeatLevels } from '../year-window.ts';
+import { weeklyTotals, type Day } from '../year-window.ts';
 
-const W = 880;
-const LEFT = W * 0.04; // Weekday-label gutter, shared by both charts.
-const GRID_WIDTH = W - LEFT;
-const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-const number = new Intl.NumberFormat('en-US');
-const compact = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 });
-const TOKEN_NOTES = [
-  'Vibe Usage · 近 365 天已同步记录 · 含缓存读写',
-  '灰格表示同步记录合计为 0，未同步的历史用量不在统计内。',
-];
-const HEAT = {
-  contributions: {
-    light: ['#e4e8eb', '#9be9a8', '#40c463', '#30a14e', '#216e39'],
-    dark: ['#252c34', '#0e4429', '#006d32', '#26a641', '#39d353'],
-  },
-  tokens: {
-    light: ['#e4e8eb', '#a5d6ff', '#59aff0', '#2184cf', '#125b9c'],
-    dark: ['#252c34', '#103964', '#16588c', '#238acc', '#54baff'],
-  },
-};
+const num = (n: number) => n.toLocaleString('en-US');
+const active = (days: Day[]) => days.filter(day => day.count > 0).length;
+const shortDate = (day: Day) => day.date.replaceAll('-', '.');
 
-interface Calendar {
-  name: keyof typeof HEAT;
-  label: string;
-  unit: string;
-  days: Day[];
-  total: number;
-  offset: number;
-  columns: number;
+export function chartSummary({ contributions: gh, tokenUsage: usage }: ProfileData) {
+  const github = `近 365 天 GitHub 贡献 ${num(gh.total)} 次，活跃 ${active(gh.days)} 天`;
+  return usage ? `${github}。AI Token 用量 ${num(usage.total)}，含缓存读写` : github;
 }
 
-function calendar(name: Calendar['name'], label: string, unit: string, days: Day[], total: number): Calendar {
-  const offset = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
-  return { name, label, unit, days, total, offset, columns: Math.ceil((days.length + offset) / 7) };
-}
-
-export function calendars(data: ProfileData): Calendar[] {
-  const github = calendar('contributions', 'GitHub 贡献', '次贡献', data.contributions.days, data.contributions.total);
-  const usage = data.tokenUsage;
-  if (!usage?.length) return [github];
-  const days = withHeatLevels(usage.map(({ date, tokens }) => ({ date, count: tokens })));
-  return [github, calendar('tokens', 'Token 用量', 'Token', days, usage.reduce((sum, day) => sum + day.tokens, 0))];
-}
-
-export function calendarSummary(chart: Calendar) {
-  const summary = `${chart.label}，过去一年共 ${number.format(chart.total)} ${chart.unit}，活跃 ${chart.days.filter(d => d.count > 0).length} 天`;
-  return chart.name === 'tokens' ? `${summary}。${TOKEN_NOTES.join('。')}` : summary;
-}
-
-function months(d: Doc, chart: Calendar, mode: Mode, pitch: number) {
-  const starts: { column: number; month: number }[] = [];
-  for (let column = 0; column < chart.columns; column++) {
-    const day = chart.days[Math.max(0, column * 7 - chart.offset)];
-    const month = Number(day.date.slice(5, 7));
-    if (starts.at(-1)?.month !== month) starts.push({ column, month });
+export function notes({ contributions: c, tokenUsage: usage }: ProfileData) {
+  const total = c.commits + c.pullRequests + c.issues + c.reviews + c.repositories + c.restricted;
+  const lines = [
+    `过去 365 天的 GitHub 日历共 ${num(c.total)} 次贡献，分类统计共 ${num(total)} 次。两项均保留 GitHub 返回的原值。`,
+    `提交 ${num(c.commits)} · 拉取请求 ${num(c.pullRequests)} · Issue ${num(c.issues)} · 评审 ${num(c.reviews)} · 建仓 ${num(c.repositories)} · 受限贡献 ${num(c.restricted)}`,
+    '按周日到周六汇总，首尾周只计算统计范围内的日期。Stars 来自本人拥有的非 fork 公开仓库。',
+  ];
+  if (usage) {
+    lines.push(`Vibe Usage 按新加坡时间统计，共 ${num(usage.total)} Token，含输入、输出、推理和缓存读写。无同步记录的日期按零计算，模型占比按总用量计算。`);
   }
-  // Label each month's first Sunday column. A one-week fragment at either end has no room for a label.
-  return starts.flatMap(({ column, month }, i) => {
-    if ((starts[i + 1]?.column ?? chart.columns) - column < 2) return [];
-    return d.text(`${month}月`, { x: LEFT + column * pitch + 1, y: 51, size: 13.5, stack: 'body', fill: PALETTES[mode].sub });
-  }).join('');
+  lines.push(esc(config.privateSnapshot));
+  const range = `${shortDate(c.days[0])} — ${shortDate(c.days.at(-1)!)}`;
+  return `<details>
+<summary>${range} · 查看统计口径</summary>
+
+${lines.join('\n\n')}
+
+</details>`;
 }
 
-export async function renderCalendar(mode: Mode, chart: Calendar) {
-  const p = PALETTES[mode];
-  const first = chart.name === 'contributions';
-  const pitch = GRID_WIDTH / chart.columns;
-  const gridHeight = 7 * pitch;
-  const top = first ? 57 : 39;
-  const d = new Doc(W, Math.ceil(top + gridHeight + 1 + (first ? 0 : 50)), calendarSummary(chart));
-  const y = first ? 23 : 28;
-  const value = first ? number.format(chart.total) : compact.format(chart.total);
-  const valueX = 140;
-  const unitX = valueX + measure(value, 'bodyMed', 23) + 6;
-  const active = chart.days.filter(day => day.count > 0).length;
-  const start = chart.days[0].date.replaceAll('-', '.');
-  const end = chart.days.at(-1)!.date.replaceAll('-', '.');
-  const colors = HEAT[chart.name][mode];
-  const side = r(pitch * 0.8);
-  const cells = chart.days.map((day, i) => {
-    const slot = chart.offset + i;
-    const x = r((Math.floor(slot / 7) + 0.1) * pitch);
-    const y = r((slot % 7 + 0.1) * pitch);
-    return `<rect x="${x}" y="${y}" width="${side}" height="${side}" rx="${r(pitch * 0.13)}" fill="${colors[day.level]}"/>`;
-  });
+function plot(values: number[], width: number, height: number, color: string, line: string, bars: boolean) {
+  const max = Math.max(...values, 1);
+  const step = width / values.length;
+  const x = (index: number) => r((index + 0.5) * step);
+  const y = (value: number) => r(height * (1 - value / max));
+  const grid = [0, 0.5, 1].map(f => `M0 ${r(f * height)}h${width}`).join('');
+  const axes = `<path d="${grid}" stroke="${line}" stroke-dasharray="2 3" fill="none"/>`;
+  if (bars) {
+    return axes + values.map((value, i) => {
+      const h = Math.max(0.6, height - y(value));
+      return `<rect x="${r(x(i) - step * .35)}" y="${r(height - h)}" width="${r(step * .7)}" height="${r(h)}" rx="1" fill="${color}" opacity="${value ? r(.66 + .34 * value / max) : .25}"/>`;
+    }).join('');
+  }
+  const points = values.map((value, i) => `${x(i)},${y(value)}`).join(' ');
+  return `${axes}<linearGradient id="area" x2="0" y2="1">
+    <stop stop-color="${color}" stop-opacity=".32"/><stop offset="1" stop-color="${color}" stop-opacity=".02"/>
+  </linearGradient>
+  <polygon points="${x(0)},${height} ${points} ${x(values.length - 1)},${height}" fill="url(#area)"/>
+  <polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
 
-  // As on the original profile, one moving rectangle sweeps over a single static grid.
-  const beam = r(pitch * 5);
-  const css = `.scan{display:none}
-@media(prefers-reduced-motion:no-preference){.scan{display:inline;animation:sweep 4s linear infinite}}
-@keyframes sweep{from{transform:translateX(-${beam}px)}to{transform:translateX(${r(GRID_WIDTH)}px)}}`;
-  return d.render(css, [
-    d.text(chart.label, { x: 0, y, size: 21, stack: 'bodyMed', fill: p.ink }),
-    d.text(value, { x: valueX, y, size: 23, stack: 'bodyMed', fill: p.ink }),
-    d.text(first ? '次' : chart.unit, { x: unitX, y, size: 14, stack: 'body', fill: p.sub }),
-    d.text(`活跃 ${active} 天`, { x: 312, y, size: 15, stack: 'body', fill: p.sub }),
-    first ? d.text(`${start} — ${end}`, { x: W - 159, y, size: 13.5, stack: 'mono', fill: p.sub, anchor: 'end' }) : '',
-    d.text('少', { x: W - 121, y, size: 13, stack: 'body', fill: p.sub, anchor: 'end' }),
-    ...colors.map((fill, i) => `<rect x="${W - 112 + i * 18}" y="${y - 11}" width="13" height="13" rx="2" fill="${fill}"/>`),
-    d.text('多', { x: W - 1, y, size: 13, stack: 'body', fill: p.sub, anchor: 'end' }),
-    first ? months(d, chart, mode, pitch) : '',
-    ...[1, 3, 5].map(row => d.text(WEEKDAYS[row], { x: 0, y: top + (row + 0.78) * pitch, size: 13, stack: 'body', fill: p.sub })),
-    `<defs>
-<clipPath id="grid"><rect width="${r(GRID_WIDTH)}" height="${r(gridHeight)}"/></clipPath>
-<linearGradient id="beam"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white" stop-opacity="${mode === 'dark' ? '.16' : '.28'}"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
-</defs>
-<g transform="translate(${LEFT} ${top})">
-<g class="days">${cells.join('\n')}</g>
-<g clip-path="url(#grid)"><rect class="scan" width="${beam}" height="${r(gridHeight)}" fill="url(#beam)"/></g>
-</g>`,
-    ...(!first ? TOKEN_NOTES.map((note, i) => d.text(note, {
-      x: 0, y: top + gridHeight + 22 + i * 20, size: 12.5, stack: 'body', fill: p.sub,
-    })) : []),
-  ].join('\n'));
+const githubIcon = `<path fill="currentColor" d="${siGithub.path}"/>`;
+const cpuIcon = `<g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">
+  <rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+  <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></g>`;
+
+function fitModel(name: string, width: number, size: number) {
+  if (measure(name, 'zh', size) <= width) return name;
+  while (name && measure(name + '…', 'zh', size) > width) name = name.slice(0, -1);
+  return name + '…';
+}
+
+export async function renderActivity(mode: Mode, data: ProfileData, narrow: boolean) {
+  const { contributions: gh, tokenUsage: usage } = data;
+  const p = PALETTES[mode];
+  const w = narrow ? 180 : 413;
+  const h = narrow ? 276 : 218;
+  const pad = narrow ? 10 : 16;
+  const gap = narrow ? 8 : 16;
+  const doc = new Doc(usage ? 2 * w + gap : w, h, chartSummary(data));
+  const label = (s: string, x: number, y: number, size: number, bold = false, anchor: 'start' | 'end' | 'middle' = 'start') =>
+    doc.text(s, { x, y, size, stack: bold ? 'zhMed' : 'zh', fill: bold ? p.ink : p.sub, anchor, bold });
+
+  function panel(right: boolean, days: Day[], content: string) {
+    const color = right ? p.blue : p.green;
+    const title = right ? 'AI Token 用量' : 'GitHub';
+    const footer = right ? '每周用量 · Vibe Usage' : '每周贡献 · GitHub';
+    const height = narrow ? 41 : 49;
+    return `<g transform="translate(${right ? w + gap : 0} 0)">
+      <rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="7" fill="url(#surface)" stroke="${p.line}"/>
+      <g transform="translate(${pad} 15) scale(.72)" color="${color}">${right ? cpuIcon : githubIcon}</g>
+      ${label(title, pad + 23, 29, 14, true)}
+      ${content}
+      <g transform="translate(${pad} ${h - 35 - height})">${plot(weeklyTotals(days), w - pad * 2, height, color, p.line, !right)}</g>
+      ${label(footer, pad, h - 12, 11)}
+    </g>`;
+  }
+
+  const countSize = narrow ? 23 : 27;
+  const subSize = narrow ? 10.5 : 12;
+  const cx = narrow ? w / 2 : w - 64;
+  const cy = narrow ? 152 : 82;
+  const radius = narrow ? 32 : 35;
+  const activity = active(gh.days);
+  const ring = `<g fill="none" stroke-width="5">
+    <circle cx="${cx}" cy="${cy}" r="${radius}" stroke="${p.line}"/>
+    <circle cx="${cx}" cy="${cy}" r="${radius}" stroke="${p.green}" pathLength="100" stroke-dasharray="${r(100 * activity / gh.days.length)} 100" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/>
+  </g>${label(String(activity), cx, cy + 1, 17, true, 'middle')}${label('活跃天数', cx, cy + 16, 10, false, 'middle')}`;
+  const contributions = num(gh.total);
+  let body = `<linearGradient id="surface" x2="1" y2="1"><stop stop-color="${p.surface}"/><stop offset="1" stop-color="${p.background}"/></linearGradient>`;
+  body += panel(false, gh.days,
+    label(contributions, pad, 66, countSize, true) +
+    label('次贡献', pad + measure(contributions, 'zhMed', countSize) + 8, 65, 12) +
+    label(`${num(gh.commits)} 次提交　${num(gh.pullRequests)} 个 PR`, pad, 88, subSize) +
+    label(`${num(data.stars)} Stars　${num(data.followers)} 位关注者`, pad, 107, subSize) + ring);
+
+  if (usage) {
+    const amount = (usage.total / 1e8).toFixed(2);
+    const modelSize = narrow ? 10 : 11;
+    const x = narrow ? pad : w - pad - 190;
+    const width = w - pad - x;
+    const ranks = usage.topModels.map(({ name, tokens }, i) => {
+      const y = (narrow ? 118 : 54) + i * (narrow ? 27 : 26);
+      const ratio = tokens / usage.total;
+      const bar = `x="${x}" y="${y + 6}" height="3" rx="1.5"`;
+      return label(fitModel(name, width - 43, modelSize), x, y, modelSize) +
+        label(`${(100 * ratio).toFixed(1)}%`, w - pad, y, modelSize, false, 'end') +
+        `<rect ${bar} width="${width}" fill="${p.line}"/><rect ${bar} width="${r(width * ratio)}" fill="${p.blue}"/>`;
+    }).join('');
+    body += panel(true, usage.days,
+      label(amount, pad, 66, countSize, true) +
+      label('亿', pad + measure(amount, 'zhMed', countSize) + 6, 65, 16, true) +
+      label(`${active(usage.days)} 天有记录`, pad, 88, subSize) +
+      label('含缓存读写', narrow ? 94 : pad, narrow ? 88 : 107, subSize) + ranks);
+  }
+  return doc.render(body);
 }

@@ -4,13 +4,9 @@ const localDate = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit',
 });
 
-interface DailyCount {
+export interface Day {
   date: string;
   count: number;
-}
-
-export interface Day extends DailyCount {
-  level: 0 | 1 | 2 | 3 | 4;
 }
 
 /** The current Singapore calendar day and the 364 days before it, oldest first. */
@@ -22,12 +18,12 @@ export function yearWindow(asOf: string) {
   return { start, end, dates };
 }
 
-/** Zero has its own shade. The remaining four shades follow the nonzero-day quartiles. */
-export function withHeatLevels(days: DailyCount[]): Day[] {
-  const active = days.map(day => day.count).filter(count => count > 0).sort((a, b) => a - b);
-  const quartiles = [0.25, 0.5, 0.75].map(fraction => active[Math.ceil(active.length * fraction) - 1]);
-  return days.map(day => ({
-    ...day,
-    level: day.count === 0 ? 0 : (1 + quartiles.filter(threshold => day.count > threshold).length) as Day['level'],
-  }));
+// GitHub weeks start on Sunday. Partial weeks at either end belong to the same 365-day window.
+export function weeklyTotals(days: Day[]): number[] {
+  const weeks: number[] = [];
+  for (const { date, count } of days) {
+    if (weeks.length === 0 || new Date(date).getUTCDay() === 0) weeks.push(0);
+    weeks[weeks.length - 1] += count;
+  }
+  return weeks;
 }
