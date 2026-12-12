@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { profileAssets } from '../../profile.config.ts';
 import { assistants, featured, models, tools } from '../icons.ts';
 import { measure } from '../fonts.ts';
 import { Doc, esc } from '../svg.ts';
@@ -68,6 +69,6 @@ ${cells.join('\n')}
 // The browser fetches one file. Each fragment selects one tile, retaining native wrapping and titles.
 export function toolGrid() {
   return '<p align="center">\n' + tools.map(([id, name]) =>
-    `<img src="assets/profile/tools.svg#${id}" alt="${esc(name)}" title="${esc(name)}" width="48" height="48">`
+    `<img src="${profileAssets}/tools.svg#${id}" alt="${esc(name)}" title="${esc(name)}" width="48" height="48">`
   ).join('') + '\n</p>';
 }

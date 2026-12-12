@@ -3,7 +3,7 @@
 //   GITHUB_TOKEN=… node scripts/preview.ts
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import config from '../profile.config.ts';
+import config, { profileAssets } from '../profile.config.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
@@ -35,7 +35,7 @@ for (const [mode, t] of Object.entries(THEMES)) {
       if (!media.includes(`prefers-color-scheme: ${mode}`)) return '';
       return tag.replace(media, media.replace(/( and )?\(prefers-color-scheme: \w+\)/, '') || 'all');
     })
-    .replace(/(src|srcset|href)="assets\//g, '$1="../assets/');
+    .replaceAll(`"${profileAssets}/`, '"../assets/profile/');
   const page = `<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>profile preview · ${mode}</title>
