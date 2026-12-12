@@ -8,6 +8,7 @@
 | 图标顺序、名称、图形 | [src/icons.ts](../src/icons.ts) 和 [assets/icons/](../assets/icons/) |
 | 页面结构、个人标识、图片引用 | [src/build.ts](../src/build.ts) |
 | 项目列表、统计卡和鸣谢排版 | [src/sections/](../src/sections/) |
+| 汇总快照和提交前的隐私检查 | [src/snapshot.ts](../src/snapshot.ts) 和 [scripts/check-privacy.mjs](../scripts/check-privacy.mjs) |
 | 定时更新、触发路径和权限 | [工作流](../.github/workflows/profile.yml)及[更新规则](design-docs/daily-actions-regeneration.md) |
 
 ## 快速上手
@@ -15,8 +16,8 @@
 在仓库根目录使用 Node.js 24 或更新版本及 npm。先检查随仓库提交的页面，无需 GitHub 凭据或 Vibe Usage 密钥。
 
 ```bash
-npm ci
-node --test scripts/profile.test.ts
+npm ci --ignore-scripts
+node --test scripts/*.test.ts
 ```
 
 **只看现版可以跳过构建**。预览和在线构建都支持环境变量 `GITHUB_TOKEN` 或 `GH_TOKEN`。已设置其中之一时，直接用 `npm run preview`。下例适用于已登录 GitHub CLI 的环境。
@@ -39,10 +40,12 @@ GITHUB_TOKEN="$(gh auth token)" npm run preview
 
 在线和离线构建都会替换工作区里的 README 和整个 `assets/profile/`。**本地没有 Vibe Usage 密钥时，在线构建只生成 GitHub 统计**，还会更新数据缓存。要保留现有双栏数据，请先核对缓存或准备好密钥。密钥只放在环境变量和 Actions Secret 中。
 
+本地构建将 `.cache/` 设为 `0700`，数据快照设为 `0600`。预览目录和新生成的预览文件采用相同权限。快照包含每日统计，预览可能含有未发布的文案。两者都由 [.gitignore](../.gitignore) 排除，分享时只选已检查的公开文件。
+
 ### 验证改动
 
 ```bash
-node --test scripts/profile.test.ts
+node --test scripts/*.test.ts
 git status --short
 git diff --stat
 git diff --check
@@ -51,6 +54,20 @@ git diff --check
 改过显示内容时，重新运行[预览命令](#快速上手)，检查深浅主题和手机宽度。可用 `npm run shots -- 0` 检查图片能否加载并生成两张全页截图。截图脚本默认使用 macOS 的 Google Chrome，其他安装位置可通过 `CHROME_PATH` 指定。
 
 发布前核对项目链接、私有项目锁标记、两张统计卡和图标顺序。线上 README 的图片直连 `main` 分支，其他分支上的 README 也会引用 `main` 的图片。分支改动请看本地预览。只改维护文档时，执行[文档检查](harness/maintenance.md#检查)即可。
+
+## 提交前的隐私检查
+
+暂存改动后运行 `npm run check:privacy`。检查读取整个 Git 暂存区，覆盖被强制加入的本地缓存、环境文件、常见凭据、带认证信息的 URL、用户目录路径、原始用量字段及非预期的主页输出文件。命中时只报告文件名和原因。清理后重新暂存并复查。
+
+支持[具名钩子](https://git-scm.com/docs/git-hook)的 Git 可以在新克隆中单独启用自动检查。下列命令仅修改当前仓库，保留已有的钩子目录。
+
+```bash
+git config --local hook.profile-privacy.command 'node scripts/check-privacy.mjs'
+git config --local hook.profile-privacy.event pre-commit
+git hook list --show-scope pre-commit
+```
+
+[只读工作流](../.github/workflows/privacy.yml)在推送和 PR 后检查该版本并执行[隐私测试](../scripts/privacy.test.ts)。它无法阻止已推送的内容进入历史。若密钥已经公开，先撤销或轮换，再处理文件和日志。规则不能判断一段项目简介是否获准公开，仍需人工确认下方清单。
 
 ## 项目清单
 

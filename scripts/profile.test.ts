@@ -1,11 +1,25 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { profileAssets } from '../profile.config.ts';
+import config, { profileAssets } from '../profile.config.ts';
+import { esc } from '../src/svg.ts';
 import { projectCounts, projectGroups, projectList } from '../src/sections/projects.ts';
 import { assistants, featured, models, tools } from '../src/icons.ts';
 import { toolGrid, toolSprite } from '../src/sections/thanks.ts';
 import { weeklyTotals, yearWindow } from '../src/year-window.ts';
+
+test('published private projects keep their approved titles and summaries without links', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const locked = config.groups.flatMap(g => g.projects).filter(p => p.private);
+  const links = new Set([...readme.matchAll(/https?:\/\/(?:github\.com|raw\.githubusercontent\.com)\/([^/?#\s"]+\/[^/?#\s"]+)/gi)]
+    .map(([, path]) => path.toLowerCase().replace(/\.git$/, '')));
+  assert.equal(readme.match(/🔒/gu)?.length ?? 0, locked.length);
+  for (const { repo, desc } of locked) {
+    const row = '<li><strong>' + esc(repo) + '</strong> 🔒' + (desc ? ' — ' + esc(desc) : '') + '</li>';
+    assert(readme.includes(row), 'A curated private summary is missing or has changed');
+    assert(!links.has((config.login + '/' + encodeURIComponent(repo)).toLowerCase()), 'A private project is linked');
+  }
+});
 
 test('only the curated private entry stays visible when a public repo disappears', () => {
   const groups = projectGroups([{ name: 'listed', description: null }], [{
