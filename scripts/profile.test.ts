@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { projectCounts, projectGroups, projectList } from '../src/sections/projects.ts';
+import { tools } from '../src/icons.ts';
+import { toolGrid, toolSprite } from '../src/sections/thanks.ts';
 import { weeklyTotals, yearWindow } from '../src/year-window.ts';
 
 test('only the curated private entry stays visible when a public repo disappears', () => {
@@ -43,4 +45,17 @@ test('weekly totals preserve partial Sunday-to-Saturday weeks and leap days', ()
     assert.equal(weeks.at(-1), 1 + new Date(dates.at(-1)!).getUTCDay());
     assert.equal(weeks.reduce((a, b) => a + b), 365);
   }
+});
+
+test('tool icons share one SVG with a distinct view and title for each icon', () => {
+  const sprite = toolSprite();
+  const images = [...toolGrid().matchAll(/<img src="([^"]+)" alt="([^"]+)" title="([^"]+)"/g)];
+  const views = [...sprite.matchAll(/<view id="([^"]+)" viewBox="([^"]+)"\/>/g)];
+  assert.deepEqual(images.map(([, src, alt, title]) => [src, alt, title]),
+    tools.map(([id, name]) => [`assets/profile/tools.svg#${id}`, name, name]));
+  assert.deepEqual(views.map(view => view[1]), tools.map(([id]) => id));
+  assert.equal(new Set(views.map(view => view[2])).size, tools.length);
+  const ids = [...sprite.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.doesNotMatch(sprite, /<script|<foreignObject|href="(?!#|data:image\/png;base64,)/i);
 });
