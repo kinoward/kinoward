@@ -7,18 +7,18 @@
 
 我喜欢摄影和旅行，也会写工具处理照片和视频。
 
-<picture><source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-mobile-dark.svg"><source media="(max-width: 680px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-light.svg"><img alt="近 365 天 GitHub 贡献 3,916 次，活跃 183 天。AI Token 用量 61,600,046,276，含缓存读写" src="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-light.svg" width="100%"></picture>
+<picture><source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-mobile-dark.svg"><source media="(max-width: 680px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-light.svg"><img alt="近 365 天 GitHub 贡献 3,942 次，活跃 184 天。AI Token 用量 62,290,170,036，含缓存读写" src="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-light.svg" width="100%"></picture>
 
 <details>
-<summary>2025.12.19 — 2026.12.18 · 查看统计口径</summary>
+<summary>2025.12.20 — 2026.12.19 · 查看统计口径</summary>
 
-过去 365 天的 GitHub 日历共 3,916 次贡献，分类统计共 3,915 次。两项均保留 GitHub 返回的原值。
+过去 365 天的 GitHub 日历共 3,942 次贡献，分类统计共 3,941 次。两项均保留 GitHub 返回的原值。
 
-提交 785 · 拉取请求 16 · Issue 8 · 评审 1 · 建仓 11 · 受限贡献 3,094
+提交 785 · 拉取请求 16 · Issue 8 · 评审 1 · 建仓 11 · 受限贡献 3,120
 
 按周日到周六汇总，首尾周只计算统计范围内的日期。Stars 来自本人拥有的非 fork 公开仓库。
 
-Vibe Usage 按新加坡时间统计，共 61,600,046,276 Token，含输入、输出、推理和缓存读写。无同步记录的日期按零计算，模型占比按总用量计算。
+Vibe Usage 按新加坡时间统计，共 62,290,170,036 Token，含输入、输出、推理和缓存读写。无同步记录的日期按零计算，模型占比按总用量计算。
 
 截至 2026-12-12，收录的 24 个私有项目中有 7 个已归档。此前 30、90、365 天内分别有 5、10、21 个仓库发生推送（含自动化）。主要使用 JavaScript、TypeScript、Python、HTML 和 Shell。
 
