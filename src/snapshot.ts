@@ -16,7 +16,7 @@ export async function loadData(offline: boolean): Promise<ProfileData> {
   if (offline) {
     await chmod(CACHE, 0o600);
     const data = JSON.parse(await readFile(CACHE, 'utf8'));
-    if (data.contributions?.commits === undefined) throw new Error('旧版缓存缺少分类统计，请先联网运行 npm run build。');
+    if (data.scope !== 'public-repositories') throw new Error('请先联网运行 npm run build 更新公开仓库快照。');
     return data;
   }
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;

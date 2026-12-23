@@ -12,7 +12,7 @@
 
 ## Boundaries
 
-- [公开范围](docs/development/projects.md)也适用于配置。检查[暂存区](docs/development/privacy.md)后仍需人工确认披露授权。
+- [公开范围](docs/development/projects.md)也适用于配置。只收录公开仓库，提交前[检查暂存区](docs/development/privacy.md)。
 - [每日更新](docs/design-docs/daily-actions-regeneration.md)在安装依赖前运行[取数入口](src/snapshot.ts)。修改导入时检查依赖链。
 - [生成与替换](docs/DEVELOPMENT.md#修改并生成)会覆盖 README 和图片目录。预览会把当前 README 发给 GitHub。
 

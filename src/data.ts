@@ -9,6 +9,7 @@ export interface Repo {
 }
 
 export interface ProfileData {
+  scope: 'public-repositories';
   generatedAt: string;
   followers: number;
   stars: number;
@@ -39,64 +40,98 @@ async function graphql(token: string, query: string, variables: Record<string, s
 
 const REPOSITORIES = `repositories(ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false, first: 100, after: $after, orderBy: {field: NAME, direction: ASC}) {
   pageInfo { hasNextPage endCursor }
-  nodes { name stargazerCount description isArchived }
+  nodes { visibility name stargazerCount description isArchived }
 }`;
 
-interface CalendarDay {
-  date: string;
-  contributionCount: number;
-}
+const activityKinds = ['commits', 'pullRequests', 'issues', 'reviews'] as const;
+type ActivityKind = typeof activityKinds[number];
+type Visibility = { visibility: string } | null;
+type Page<T> = { nodes: T[]; pageInfo: { hasNextPage: boolean } };
+type Activity = { occurredAt: string; commitCount?: number };
+type Collection = Record<ActivityKind, {
+  repository: Visibility;
+  contributions: Page<Activity>;
+}[]> & { repositories: Page<Activity & { repository: Visibility }> };
 
-function readCalendar(calendar: { totalContributions: number; weeks: { contributionDays: CalendarDay[] }[] }, dates: string[]) {
-  const reported = new Map(calendar.weeks.flatMap(week => week.contributionDays.map(day => [day.date, day] as const)));
-  // Match by date so any padding from calendar weeks stays outside the requested year.
-  const days = dates.map(date => {
-    const day = reported.get(date);
-    if (!day) throw new Error(`GitHub contribution calendar is missing ${date}`);
-    const count = day.contributionCount;
-    if (!Number.isSafeInteger(count) || count < 0) {
-      throw new Error(`GitHub returned an invalid contribution day for ${date}`);
+// The account calendar cannot be filtered by repository. Request only visibility and daily activity.
+const EVENTS = `repository { visibility } contributions(first: 100) {
+  pageInfo { hasNextPage } nodes { occurredAt }
+}`;
+const ACTIVITY = `query Activity($login: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $login) {
+    contributionsCollection(from: $from, to: $to) {
+      commits: commitContributionsByRepository(maxRepositories: 100) {
+        repository { visibility }
+        contributions(first: 100) { pageInfo { hasNextPage } nodes { occurredAt commitCount } }
+      }
+      pullRequests: pullRequestContributionsByRepository(maxRepositories: 100) { ${EVENTS} }
+      issues: issueContributionsByRepository(maxRepositories: 100) { ${EVENTS} }
+      reviews: pullRequestReviewContributionsByRepository(maxRepositories: 100) { ${EVENTS} }
+      repositories: repositoryContributions(first: 100) {
+        pageInfo { hasNextPage } nodes { occurredAt repository { visibility } }
+      }
     }
-    return { date, count };
-  });
-  const total = days.reduce((sum, day) => sum + day.count, 0);
-  if (reported.size === days.length && total !== calendar.totalContributions) {
-    throw new Error('GitHub contribution calendar total differs from the sum of its days');
   }
-  return { total, days };
+}`;
+
+async function publicContributions(token: string, dates: string[]) {
+  const days = dates.map(date => ({ date, count: 0 }));
+  const byDate = new Map(days.map(day => [day.date, day]));
+  const counts = { commits: 0, pullRequests: 0, issues: 0, reviews: 0, repositories: 0 };
+
+  function add(kind: keyof typeof counts, event: Activity) {
+    const day = byDate.get(event.occurredAt.slice(0, 10));
+    if (!day) return;
+    const count = kind === 'commits' ? event.commitCount : 1;
+    if (count === undefined || !Number.isSafeInteger(count) || count < 0) {
+      throw new Error('Invalid GitHub contribution count');
+    }
+    day.count += count;
+    counts[kind] += count;
+  }
+
+  async function collect(range: string[]): Promise<void> {
+    const { user } = await graphql(token, ACTIVITY, {
+      login: config.login, from: `${range[0]}T00:00:00Z`, to: `${range.at(-1)}T23:59:59Z`,
+    });
+    const data: Collection = user.contributionsCollection;
+    // Split before counting so a truncated response never produces a partial or duplicate total.
+    if (data.repositories.pageInfo.hasNextPage || activityKinds.some(kind =>
+      data[kind].length >= 100 || data[kind].some(group =>
+        group.repository?.visibility === 'PUBLIC' && group.contributions.pageInfo.hasNextPage))) {
+      if (range.length === 1) throw new Error('GitHub contribution limit reached for a single day');
+      const mid = Math.floor(range.length / 2);
+      await collect(range.slice(0, mid));
+      await collect(range.slice(mid));
+      return;
+    }
+    for (const kind of activityKinds) {
+      for (const group of data[kind]) {
+        if (group.repository?.visibility !== 'PUBLIC') continue;
+        for (const event of group.contributions.nodes) add(kind, event);
+      }
+    }
+    for (const event of data.repositories.nodes) {
+      if (event.repository?.visibility === 'PUBLIC') add('repositories', event);
+    }
+  }
+
+  await collect(dates);
+  return { ...counts, days, total: days.reduce((sum, day) => sum + day.count, 0) };
 }
 
 export async function fetchData(token: string, vibeKey?: string): Promise<ProfileData> {
   const generatedAt = new Date().toISOString();
   const { dates } = yearWindow(generatedAt);
-  const query = `query Profile($login: String!, $after: String, $from: DateTime!, $to: DateTime!) {
-    user(login: $login) {
-      followers { totalCount }
-      contributionsCollection(from: $from, to: $to) {
-        commits: totalCommitContributions
-        pullRequests: totalPullRequestContributions
-        issues: totalIssueContributions
-        reviews: totalPullRequestReviewContributions
-        repositories: totalRepositoryContributions
-        contributionCalendar {
-          totalContributions
-          weeks { contributionDays { date contributionCount } }
-        }
-      }
-      ${REPOSITORIES}
-    }
-  }`;
-  // GitHub filters on calendar date labels. Converting local midnight to UTC would include the previous date.
-  const { user: u } = await graphql(token, query, {
-    login: config.login, after: null, from: `${dates[0]}T00:00:00Z`, to: `${dates.at(-1)}T23:59:59Z`,
-  });
-  const { contributionCalendar, ...details } = u.contributionsCollection;
-  const contributions = { ...readCalendar(contributionCalendar, dates), ...details };
+  const { user: u } = await graphql(token, `query Profile($login: String!, $after: String) {
+    user(login: $login) { followers { totalCount } ${REPOSITORIES} }
+  }`, { login: config.login, after: null });
   let page = u.repositories;
   const repos: Repo[] = [];
   let stars = 0;
   while (true) {
-    for (const { name, description, stargazerCount, isArchived } of page.nodes) {
+    for (const { visibility, name, description, stargazerCount, isArchived } of page.nodes) {
+      if (visibility !== 'PUBLIC') continue;
       stars += stargazerCount;
       if (!isArchived) repos.push({ name, description });
     }
@@ -108,11 +143,12 @@ export async function fetchData(token: string, vibeKey?: string): Promise<Profil
   }
 
   return {
+    scope: 'public-repositories',
     generatedAt,
     followers: u.followers.totalCount,
     stars,
     repos,
-    contributions,
+    contributions: await publicContributions(token, dates),
     tokenUsage: vibeKey ? await fetchTokenUsage(vibeKey, generatedAt) : undefined,
   };
 }

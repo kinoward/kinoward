@@ -2,7 +2,7 @@
 
 ## 状态
 
-已接受，2026-12-12 核对[主页工作流](../../.github/workflows/profile.yml)和[隐私检查](../../.github/workflows/privacy.yml)
+已接受，2026-12-24 核对[主页工作流](../../.github/workflows/profile.yml)和[隐私检查](../../.github/workflows/privacy.yml)
 
 ## 背景
 
@@ -22,7 +22,7 @@
 1. `build` 只有 `contents: read`。GitHub 环境 `profile` 只允许分支 `main`。取数步骤将环境密钥 `PROFILE_VIBE_USAGE_API_KEY` 映射到进程变量 `VIBE_USAGE_API_KEY`，本地构建也读取该变量。旧的仓库级密钥已移除，请勿在仓库级创建同名密钥。
 2. 先扫描代码，再由 [snapshot.ts](../../src/snapshot.ts) 读取 GitHub 和 Vibe Usage。仅此步骤向进程传入两项取数凭据。取数失败会中止构建。该模块在安装 npm 依赖前运行，只能引用 Node 内置模块和不带外部依赖的本项目代码。
 3. 运行 `npm ci --ignore-scripts`、`npm run build:offline`。使用缓存的 npm 包和字体，缺少字体时仍需下载。每日数据快照只留在当前运行器的本地目录。
-4. 暂存生成结果，执行[隐私检查](../development/privacy.md)和[主页测试](../../scripts/profile.test.ts)，核对公开项目和链接。有变化才把 README 和 SVG 作为公开产物传给发布任务，保留一天。不要向产物中加入缓存、预览或调研数据。
+4. 暂存生成结果，执行[隐私检查](../development/privacy.md)和[主页测试](../../scripts/profile.test.ts)，核对公开仓库筛选、项目数量和链接。有变化才把 README 和 SVG 作为公开产物传给发布任务，保留一天。不要向产物中加入缓存、预览或调研数据。
 
 ### 发布与分支保护
 

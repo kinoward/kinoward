@@ -13,6 +13,7 @@
 > 触发：修改文案、项目、图标、统计、渲染或自动更新
 
 - 先读[开发说明](docs/DEVELOPMENT.md)，按需查[统计](docs/development/statistics.md)或[鸣谢图标](docs/development/icons.md)。改内容或视觉时读[设计方向](docs/product-specs/design-direction.md)，改 README 结构或 SVG 时读[渲染决策](docs/design-docs/svg-picture-profile.md)和[实测记录](docs/references/research/AGENTS.md)。
+- 配置和主页只收录[公开仓库](docs/development/projects.md)。项目列表和贡献统计都要核对 GitHub 返回的可见性。
 - 修改配置或模板后运行 `npm run build`，不要手改 `README.md` 或 `assets/profile/`。根据影响范围运行[测试与预览](docs/DEVELOPMENT.md#验证改动)。
 - 遇到问题先查[排障索引](docs/troubleshooting/AGENTS.md)。修改工作流或检查推送结果时参考[每日自动更新](docs/design-docs/daily-actions-regeneration.md)。
 
