@@ -1,0 +1,28 @@
+# GitHub 个人主页生成器
+
+> 维护 kinoward 的公开主页。先读[项目规则](AGENTS.md)，再按任务选读。根 README 是发布产物。
+
+## Key Files
+
+- [首次运行或预览](docs/DEVELOPMENT.md#快速上手) — 验证已提交的主页，了解哪些步骤需要联网。
+- [修改项目](docs/development/projects.md) — 从 [groups](profile.config.ts) 到 [projectGroups 和 projectList](src/sections/projects.ts)，核对可见性与链接。
+- [核对统计](docs/development/statistics.md) — 从[日期窗口](src/year-window.ts)、[公开仓库与贡献](src/data.ts)、[用量](src/vibe-usage.ts)追到[统计卡](src/sections/telemetry.ts)。
+- [调整鸣谢](docs/development/icons.md) — 从[顺序和名称](src/icons.ts)追到[主题图和共享图集](src/sections/thanks.ts)。
+- [改变页面结构](docs/design-docs/svg-picture-profile.md) — 在 [renderProfile](src/build.ts) 核对图片变体、主题和 README 标记。
+
+## Boundaries
+
+- [公开范围](docs/development/projects.md)也适用于配置。检查[暂存区](docs/development/privacy.md)后仍需人工确认披露授权。
+- [每日更新](docs/design-docs/daily-actions-regeneration.md)在安装依赖前运行[取数入口](src/snapshot.ts)。修改导入时检查依赖链。
+- [生成与替换](docs/DEVELOPMENT.md#修改并生成)会覆盖 README 和图片目录。预览会把当前 README 发给 GitHub。
+
+## Validation
+
+- [验证改动](docs/DEVELOPMENT.md#验证改动) — 结合[主页测试](scripts/profile.test.ts)与主题、窄屏和链接检查。
+- [隐私测试](scripts/privacy.test.ts) — 验证[扫描脚本](scripts/check-privacy.mjs)对暂存内容的处理。
+- [文档检查](docs/harness/maintenance.md#检查) — 手动核对引用并运行三项检查。
+
+## Related
+
+- [设计方向](docs/product-specs/design-direction.md)和[当前状态](docs/product-specs/project-status.md)记录产品选择与维护重点。
+- [排障](docs/troubleshooting/AGENTS.md)按症状查找，[文档索引](docs/AGENTS.md)提供实测和归档入口。
