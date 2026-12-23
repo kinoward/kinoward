@@ -5,7 +5,8 @@
 ## 目录索引
 
 - [AGENTS.md](AGENTS.md) - 本页
-- [DEVELOPMENT.md](DEVELOPMENT.md) - 快速上手、预览与构建、提交前隐私检查和本地钩子
+- [DEVELOPMENT.md](DEVELOPMENT.md) - 快速上手、构建、预览与验证
+- [development/AGENTS.md](development/AGENTS.md) - 项目清单、统计口径、鸣谢图标、提交前检查与钩子
 - [product-specs/AGENTS.md](product-specs/AGENTS.md) - 主页现状、内容与视觉约定
 - [design-docs/AGENTS.md](design-docs/AGENTS.md) - 渲染方案、自动更新和文档治理的决策
 - [troubleshooting/AGENTS.md](troubleshooting/AGENTS.md) - 按症状查找处理方法
