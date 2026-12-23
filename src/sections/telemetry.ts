@@ -72,6 +72,10 @@ export async function renderActivity(mode: Mode, data: ProfileData, narrow: bool
   const pad = narrow ? 10 : 16;
   const gap = narrow ? 8 : 16;
   const doc = new Doc(usage ? 2 * w + gap : w, h, chartSummary(data));
+  // Keep the embedded fonts stable as daily totals change. Some digit subsets
+  // produce WOFF2 data that resembles a credential in the SVG scanner.
+  doc.fonts.add('0123456789,.', 'zhMed');
+  doc.fonts.add('0123456789,.', 'zh');
   const label = (s: string, x: number, y: number, size: number, bold = false, anchor: 'start' | 'end' | 'middle' = 'start') =>
     doc.text(s, { x, y, size, stack: bold ? 'zhMed' : 'zh', fill: bold ? p.ink : p.sub, anchor, bold });
 
