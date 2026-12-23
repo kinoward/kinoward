@@ -1,3 +1,4 @@
+// Only public repositories returned by GitHub can appear on the profile.
 export interface Project {
   repo: string;
   desc: string;

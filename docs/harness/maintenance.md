@@ -8,7 +8,7 @@
 
 | 要维护的内容 | 归属 |
 | --- | --- |
-| 文案、项目分组 | [主页配置](../../profile.config.ts) |
+| 文案、公开项目分组与简介 | [主页配置](../../profile.config.ts) |
 | 快速上手、生成、预览、验证和使用限制 | [开发说明](../DEVELOPMENT.md) |
 | 项目可见性、统计口径、图标与提交前检查 | [开发专题](../development/AGENTS.md) |
 | 页面与视觉约定、项目现状 | [产品文档](../product-specs/AGENTS.md) |

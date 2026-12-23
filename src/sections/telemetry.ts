@@ -10,14 +10,13 @@ const active = (days: Day[]) => days.filter(day => day.count > 0).length;
 const shortDate = (day: Day) => day.date.replaceAll('-', '.');
 
 export function chartSummary({ contributions: gh, tokenUsage: usage }: ProfileData) {
-  const github = `近 365 天 GitHub 贡献 ${num(gh.total)} 次，活跃 ${active(gh.days)} 天`;
+  const github = `近 365 天 GitHub 公开贡献 ${num(gh.total)} 次，活跃 ${active(gh.days)} 天`;
   return usage ? `${github}。AI Token 用量 ${num(usage.total)}，含缓存读写` : github;
 }
 
 export function notes({ contributions: c, tokenUsage: usage }: ProfileData) {
-  const total = c.commits + c.pullRequests + c.issues + c.reviews + c.repositories;
   const lines = [
-    `过去 365 天的 GitHub 日历共 ${num(c.total)} 次贡献，分类统计共 ${num(total)} 次。两项均保留 GitHub 返回的原值。`,
+    `过去 365 天，在 GitHub 公开仓库中共有 ${num(c.total)} 次贡献。`,
     `提交 ${num(c.commits)} · 拉取请求 ${num(c.pullRequests)} · Issue ${num(c.issues)} · 评审 ${num(c.reviews)} · 建仓 ${num(c.repositories)}`,
     '按周日到周六汇总，首尾周只计算统计范围内的日期。Stars 来自本人拥有的非 fork 公开仓库。',
   ];
@@ -79,7 +78,7 @@ export async function renderActivity(mode: Mode, data: ProfileData, narrow: bool
   function panel(right: boolean, days: Day[], content: string) {
     const color = right ? p.blue : p.green;
     const title = right ? 'AI Token 用量' : 'GitHub';
-    const footer = right ? '每周用量 · Vibe Usage' : '每周贡献 · GitHub';
+    const footer = right ? '每周用量 · Vibe Usage' : '每周公开贡献 · GitHub';
     const height = narrow ? 41 : 49;
     return `<g transform="translate(${right ? w + gap : 0} 0)">
       <rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="7" fill="url(#surface)" stroke="${p.line}"/>
@@ -105,7 +104,7 @@ export async function renderActivity(mode: Mode, data: ProfileData, narrow: bool
   let body = `<linearGradient id="surface" x2="1" y2="1"><stop stop-color="${p.surface}"/><stop offset="1" stop-color="${p.background}"/></linearGradient>`;
   body += panel(false, gh.days,
     label(contributions, pad, 66, countSize, true) +
-    label('次贡献', pad + measure(contributions, 'zhMed', countSize) + 8, 65, 12) +
+    label('次公开贡献', pad + measure(contributions, 'zhMed', countSize) + 8, 65, 12) +
     label(`${num(gh.commits)} 次提交　${num(gh.pullRequests)} 个 PR`, pad, 88, subSize) +
     label(`${num(data.stars)} Stars　${num(data.followers)} 位关注者`, pad, 107, subSize) + ring);
 

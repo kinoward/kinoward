@@ -82,7 +82,7 @@ ${thanks.join('\n\n')}
 ${toolGrid()}
 `;
   await writeFile(join(stage, 'README.md'), readme);
-  return `${count} · data from ${data.generatedAt}`;
+  return `${count} 个公开项目 · data from ${data.generatedAt}`;
 }
 
 function publish(stage: string, previous: string) {

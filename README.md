@@ -7,16 +7,20 @@
 
 我喜欢摄影和旅行，也会写工具处理照片和视频。
 
+<picture><source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-mobile-dark.svg"><source media="(max-width: 680px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-light.svg"><img alt="近 365 天 GitHub 公开贡献 822 次，活跃 34 天" src="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-light.svg" width="413"></picture>
+
 <details>
-<summary>2025.12.24 — 2026.12.23 · 查看统计口径</summary>
+<summary>2025.12.25 — 2026.12.24 · 查看统计口径</summary>
+
+过去 365 天，在 GitHub 公开仓库中共有 822 次贡献。
+
+提交 786 · 拉取请求 16 · Issue 8 · 评审 1 · 建仓 11
 
 按周日到周六汇总，首尾周只计算统计范围内的日期。Stars 来自本人拥有的非 fork 公开仓库。
 
-Vibe Usage 按新加坡时间统计，共 66,435,152,003 Token，含输入、输出、推理和缓存读写。无同步记录的日期按零计算，模型占比按总用量计算。
-
 </details>
 
-<h2>我做的项目</h2>
+<h2>我做的项目（14）</h2>
 
 ### AI 编程与开发工具
 

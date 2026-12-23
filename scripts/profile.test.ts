@@ -2,10 +2,26 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import config, { profileAssets } from '../profile.config.ts';
+import { fetchData } from '../src/data.ts';
 import { projectCount, projectGroups, projectList } from '../src/sections/projects.ts';
 import { assistants, featured, models, tools } from '../src/icons.ts';
 import { toolGrid, toolSprite } from '../src/sections/thanks.ts';
 import { weeklyTotals, yearWindow } from '../src/year-window.ts';
+
+test('every displayed project has one repository link and the heading matches the list', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const rows = [...readme.matchAll(/<li>(.*?)<\/li>/g)];
+  const names = new Set<string>();
+  for (const [, row] of rows) {
+    const match = row.match(/^<a href="https:\/\/github\.com\/([^/]+)\/([^"]+)"><strong>([^<]+)<\/strong><\/a>/);
+    assert(match, 'Expected a linked project');
+    assert.equal(match[1], config.login);
+    assert.equal(match[2], encodeURIComponent(match[3]));
+    names.add(match[3].toLowerCase());
+  }
+  assert.equal(names.size, rows.length);
+  assert(readme.includes(`<h2>我做的项目（${names.size}）</h2>`));
+});
 
 test('the catalog cannot add missing projects, empty groups or duplicates', () => {
   assert.deepEqual(projectGroups([]), []);
@@ -28,6 +44,36 @@ test('new public repositories are escaped and use canonical names', () => {
   assert.doesNotMatch(list, /<img|external description/);
   assert.match(list, /href="https:\/\/github\.com\/kinoward\/Example"/);
   assert.match(list, /&lt;img src=&quot;example&quot;&gt; &amp; more/);
+});
+
+test('only PUBLIC repositories contribute to the snapshot, including on split date ranges', async t => {
+  const visible = { visibility: 'PUBLIC' };
+  const page = (nodes: unknown[], hasNextPage = false) => ({ nodes, pageInfo: { hasNextPage } });
+  let requests = 0;
+  t.mock.method(globalThis, 'fetch', async (_url: string, options: RequestInit) => {
+    const { query, variables } = JSON.parse(String(options.body));
+    if (query.includes('query Profile')) {
+      assert.match(query, /privacy: PUBLIC/);
+      const repo = { name: 'listed', description: null, stargazerCount: 2, isArchived: false };
+      return Response.json({ data: { user: { followers: { totalCount: 3 }, repositories: page([
+        { ...repo, ...visible }, { ...repo, name: 'unknown' }, { ...repo, ...visible, isArchived: true },
+      ]) } } });
+    }
+    const event = { occurredAt: variables.from, commitCount: 4 };
+    const groups = [visible, { visibility: 'INTERNAL' }, null].map(repository =>
+      ({ repository, contributions: page([event]) }));
+    return Response.json({ data: { user: { contributionsCollection: {
+      commits: groups, pullRequests: groups, issues: groups, reviews: groups,
+      repositories: page([{ ...event, repository: visible }, { ...event, repository: null }], ++requests === 1),
+    } } } });
+  });
+  const result = await fetchData('test');
+  assert.equal(requests, 3);
+  assert.deepEqual(result.repos, [{ name: 'listed', description: null }]);
+  assert.equal(result.stars, 4);
+  const { days, ...totals } = result.contributions;
+  assert.deepEqual(totals, { commits: 8, pullRequests: 2, issues: 2, reviews: 2, repositories: 2, total: 16 });
+  assert.deepEqual(days.filter(day => day.count).map(day => day.count), [8, 8]);
 });
 
 test('weekly totals preserve partial Sunday-to-Saturday weeks and leap days', () => {
