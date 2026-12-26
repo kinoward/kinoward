@@ -7,10 +7,10 @@
 
 我喜欢摄影和旅行，也会写工具处理照片和视频。
 
-<picture><source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-mobile-dark.svg"><source media="(max-width: 680px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-light.svg"><img alt="近 365 天 GitHub 公开贡献 900 次，活跃 34 天。AI Token 用量 66,972,554,943，含缓存读写" src="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-light.svg" width="100%"></picture>
+<picture><source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-mobile-dark.svg"><source media="(max-width: 680px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-light.svg"><img alt="近 365 天 GitHub 公开贡献 900 次，活跃 34 天。AI Token 用量 66,989,175,355，含缓存读写" src="https://raw.githubusercontent.com/kinoward/kinoward/main/assets/profile/activity-light.svg" width="100%"></picture>
 
 <details>
-<summary>2025.12.26 — 2026.12.25 · 查看统计口径</summary>
+<summary>2025.12.27 — 2026.12.26 · 查看统计口径</summary>
 
 过去 365 天，在 GitHub 公开仓库中共有 900 次贡献。
 
@@ -18,7 +18,7 @@
 
 按周日到周六汇总，首尾周只计算统计范围内的日期。Stars 来自本人拥有的非 fork 公开仓库。
 
-Vibe Usage 按新加坡时间统计，共 66,972,554,943 Token，含输入、输出、推理和缓存读写。无同步记录的日期按零计算，模型占比按总用量计算。
+Vibe Usage 按新加坡时间统计，共 66,989,175,355 Token，含输入、输出、推理和缓存读写。无同步记录的日期按零计算，模型占比按总用量计算。
 
 </details>
 
